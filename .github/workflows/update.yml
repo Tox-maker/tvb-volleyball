@@ -1,8 +1,10 @@
 name: Ergebnisse aktualisieren
 
 on:
-  schedule:
-    - cron: '*/10 * * * *'   # alle 10 Minuten (GitHub startet teils ein paar Minuten später)
+  # Zeitplan pausiert: Der SAMS-Ticker sperrt Abrufe von Servern (HTTP 403).
+  # Wieder einschalten, sobald ein offizieller SAMS-API-Zugang vorliegt.
+  # schedule:
+  #   - cron: '*/10 * * * *'
   workflow_dispatch:          # manuell über "Run workflow"
 
 permissions:
