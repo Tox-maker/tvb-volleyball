@@ -1,0 +1,36 @@
+name: Ergebnisse aktualisieren
+
+on:
+  schedule:
+    - cron: '*/10 * * * *'   # alle 10 Minuten (GitHub startet teils ein paar Minuten später)
+  workflow_dispatch:          # manuell über "Run workflow"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: update
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Ticker abfragen
+        run: node scripts/update.mjs
+      - name: Änderungen speichern
+        run: |
+          git config user.name "TVB Ergebnis-Bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add index.html
+          if git diff --cached --quiet; then
+            echo "Keine Änderungen."
+          else
+            git commit -m "Ergebnisse aktualisiert"
+            git push
+          fi

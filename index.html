@@ -1,0 +1,698 @@
+<!doctype html><html lang="de"><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>TVB Volleyball</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800&family=Barlow:wght@400;500;600;700&display=swap">
+<style>
+/* Layout: app shell. Sticky header with the club crest, one view at a time, fixed bottom tab bar. Club blue as the one strong color; the hero card carries volleyball court lines; the roster uses the jersey-number photo cards. */
+:root{
+  --bg:#eef2f8; --surface:#ffffff; --surface-2:#f6f8fc; --ink:#0c1a2e; --muted:#5a6a80; --line:#d8e0eb;
+  --blue:#0b4fd1; --blue-deep:#08389a; --hero:#0b4fd1; --on-blue:#ffffff; --blue-soft:#e3ecfd;
+  --win:#16884a; --win-soft:#dcf3e5; --loss:#c23a2e; --loss-soft:#fbe3e0; --amber:#b86e00; --amber-soft:#fdf0d9; --gold:#b98900; --gold-soft:#fbf1d3;
+  --photo:#dfe3e8; --neg:#cc5f14;
+  --display:"Barlow Condensed","Arial Narrow",system-ui,sans-serif;
+  --body:"Barlow",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --r:14px; --tabbar:64px;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#08101d; --surface:#111c2e; --surface-2:#0d1726; --ink:#e7eef9; --muted:#8fa2bb; --line:#21304a;
+  --blue:#3d7bff; --blue-deep:#1846b3; --hero:#1a4cc4; --on-blue:#ffffff; --blue-soft:#15264a;
+  --win:#3ccf7e; --win-soft:#123323; --loss:#ff6b5c; --loss-soft:#3a1714; --amber:#f0a73a; --amber-soft:#372610; --gold:#f2c14e; --gold-soft:#3a2e0f;
+  --photo:#c9ced6; --neg:#ff9a52;
+  color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#08101d; --surface:#111c2e; --surface-2:#0d1726; --ink:#e7eef9; --muted:#8fa2bb; --line:#21304a;
+  --blue:#3d7bff; --blue-deep:#1846b3; --hero:#1a4cc4; --on-blue:#ffffff; --blue-soft:#15264a;
+  --win:#3ccf7e; --win-soft:#123323; --loss:#ff6b5c; --loss-soft:#3a1714; --amber:#f0a73a; --amber-soft:#372610; --gold:#f2c14e; --gold-soft:#3a2e0f;
+  --photo:#c9ced6; --neg:#ff9a52;
+  color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:15px;line-height:1.45;-webkit-font-smoothing:antialiased}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:30;background:var(--blue-deep)}
+button{font:inherit;color:inherit}
+a{color:var(--blue)}
+:focus-visible{outline:2px solid var(--blue);outline-offset:2px;border-radius:6px}
+.num{font-variant-numeric:tabular-nums}
+
+/* Header */
+.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--blue-deep);color:var(--on-blue);
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:10px}
+.top-in{max-width:720px;margin:0 auto;display:flex;align-items:center;gap:12px}
+.crest{width:44px;height:44px;flex:none;border-radius:50%;background:#fff;overflow:hidden;display:grid;place-items:center}
+.crest img{width:100%;height:100%;object-fit:contain;transform:scale(1.02)}
+.brand{min-width:0;flex:1}
+.brand b{display:block;font-family:var(--display);font-weight:700;font-size:22px;line-height:1;letter-spacing:.01em}
+.brand span{display:block;font-size:12.5px;opacity:.82;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* Main */
+main{max-width:720px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));
+  padding-block:18px calc(var(--tabbar) + 28px + env(safe-area-inset-bottom,0px))}
+.view{display:flex;flex-direction:column;gap:22px}
+h2{font-family:var(--display);font-weight:700;font-size:15px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:0 0 10px}
+h1.vt{font-family:var(--display);font-weight:800;font-size:32px;line-height:1;margin:0;text-wrap:balance}
+.vt-sub{color:var(--muted);margin:4px 0 0;font-size:14px}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--r)}
+
+/* Hero: next match on a court */
+.hero{position:relative;overflow:hidden;border-radius:18px;background:var(--hero);color:var(--on-blue);padding:18px 18px 16px}
+.hero::before{content:"";position:absolute;inset:14px;border:2px solid rgba(255,255,255,.22);border-radius:4px;pointer-events:none}
+.hero::after{content:"";position:absolute;top:14px;bottom:14px;left:50%;width:0;border-left:3px solid rgba(255,255,255,.32);pointer-events:none;
+  box-shadow:calc(-1 * min(18vw,120px)) 0 0 -1px rgba(255,255,255,.14), min(18vw,120px) 0 0 -1px rgba(255,255,255,.14)}
+.hero>*{position:relative}
+.hero-top{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-size:13px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;opacity:.92}
+.count{font-family:var(--display);font-weight:800;font-size:13px;background:#fff;color:#08389a;border-radius:999px;padding:3px 10px;letter-spacing:.04em;white-space:nowrap}
+.vs{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:10px;margin:20px 0 18px;text-align:center}
+.vs .t{font-family:var(--display);font-weight:800;font-size:clamp(22px,6.4vw,34px);line-height:1;text-wrap:balance;min-width:0;overflow-wrap:anywhere}
+.vs .t.us{text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:6px}
+.vs .x{font-family:var(--display);font-weight:600;font-size:16px;opacity:.75}
+.hero-meta{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px;justify-content:center;text-align:center}
+.hero-meta span{display:inline-flex;align-items:center;gap:6px}
+.hero-meta svg{flex:none;opacity:.85}
+.hero-meta a.map{color:inherit;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px;display:inline-flex;align-items:center;gap:6px}
+a.map{color:inherit;text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:3px}
+a.map:hover{text-decoration-color:currentColor}
+.tk-wrap{display:flex;flex-direction:column;align-items:center;gap:6px;margin-top:16px}
+a.tk{display:inline-flex;align-items:center;gap:9px;background:#fff;color:#08389a;border-radius:999px;padding:9px 18px;font-weight:700;font-size:14.5px;text-decoration:none;box-shadow:0 2px 10px rgba(4,20,60,.25)}
+a.tk .dot{width:9px;height:9px;border-radius:50%;background:#e5372b;box-shadow:0 0 0 0 rgba(229,55,43,.6)}
+@media (prefers-reduced-motion:no-preference){a.tk .dot{animation:pulse 1.6s ease-out infinite}@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(229,55,43,.6)}80%,100%{box-shadow:0 0 0 8px rgba(229,55,43,0)}}}
+.tk-wrap small{font-size:12px;opacity:.8;text-align:center}
+.chart .lg{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12px;color:var(--muted);padding:2px 14px 12px}
+.chart .lg i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:-1px}
+.chart .lg i.sq{border-radius:2px}
+.hero.done{background:var(--surface);color:var(--ink);border:1px solid var(--line)}
+.hero.done::before,.hero.done::after{display:none}
+
+/* Day program list */
+.day{display:flex;flex-direction:column}
+.day-row{display:grid;grid-template-columns:52px 1fr auto;gap:10px;align-items:center;padding:11px 14px;border-top:1px solid var(--line)}
+.day-row:first-child{border-top:0}
+.day-row time{font-weight:700;font-size:14px}
+.day-row .who{min-width:0}
+.day-row .who b{font-weight:600}
+.tag{font-size:11px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;border-radius:6px;padding:3px 7px;white-space:nowrap}
+.tag.play{background:var(--blue-soft);color:var(--blue)}
+.tag.ref{background:var(--amber-soft);color:var(--amber)}
+.tag.cup{background:var(--gold-soft);color:var(--gold)}
+
+/* Stats strip */
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+.stat{padding:12px 10px;text-align:center;border-left:1px solid var(--line)}
+.stat:first-child{border-left:0}
+.stat b{display:block;font-family:var(--display);font-weight:800;font-size:28px;line-height:1}
+.stat span{font-size:12px;color:var(--muted);letter-spacing:.04em;text-transform:uppercase}
+
+/* Form chips */
+.form{display:flex;gap:6px;flex-wrap:wrap}
+.chip{width:30px;height:30px;border-radius:8px;display:grid;place-items:center;font-family:var(--display);font-weight:800;font-size:15px}
+.chip.w{background:var(--win-soft);color:var(--win)}
+.chip.l{background:var(--loss-soft);color:var(--loss)}
+
+/* MVP list */
+.mvps{display:flex;flex-direction:column}
+.mvp{display:grid;grid-template-columns:52px 1fr auto;gap:12px;align-items:center;padding:10px 14px;border-top:1px solid var(--line);text-decoration:none;color:var(--ink)}
+.mvp:first-child{border-top:0}
+.mvp .ph{width:52px;height:52px;border-radius:50%;overflow:hidden;background:var(--photo);box-shadow:0 0 0 2px var(--gold)}
+.mvp .ph img{width:100%;height:100%;object-fit:cover;object-position:50% 22%;transform:scale(1.5);transform-origin:50% 22%}
+.mvp b{display:block;font-weight:700;font-size:15.5px}
+.mvp small{display:block;color:var(--muted);font-size:13px}
+.mvp .when{font-size:12.5px;color:var(--muted);text-align:right;white-space:nowrap}
+.trophy{color:var(--gold);display:inline-flex;align-items:center;gap:4px;font-weight:700;font-size:12px;letter-spacing:.05em;text-transform:uppercase}
+
+/* Match cards */
+.mlist{display:flex;flex-direction:column;gap:10px}
+.month{font-family:var(--display);font-weight:700;font-size:14px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:10px 2px -2px}
+.match{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:12px 14px;display:flex;flex-direction:column;gap:8px}
+.match.ours{border-left:4px solid var(--blue)}
+.match.cupm{border-left:4px solid var(--gold)}
+.mhead{display:flex;justify-content:space-between;gap:8px;font-size:12.5px;color:var(--muted)}
+.mhead .st{font-weight:600}
+.mbody{display:grid;grid-template-columns:1fr auto;gap:4px 12px;align-items:center}
+.mteam{font-weight:600;font-size:15.5px;min-width:0;overflow-wrap:anywhere}
+.mteam.us{color:var(--blue)}
+.mteam.lost{color:var(--muted);font-weight:500}
+.mset{font-family:var(--display);font-weight:800;font-size:22px;line-height:1;text-align:right}
+.mfoot{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;justify-content:space-between;font-size:12.5px;color:var(--muted)}
+.sets{display:flex;gap:4px;flex-wrap:wrap}
+.sets span{background:var(--surface-2);border:1px solid var(--line);border-radius:6px;padding:1px 6px;font-size:12px;color:var(--ink)}
+.res{font-size:11px;font-weight:800;letter-spacing:.05em;border-radius:6px;padding:3px 7px;text-transform:uppercase}
+.res.w{background:var(--win-soft);color:var(--win)}
+.res.l{background:var(--loss-soft);color:var(--loss)}
+.res.o{background:var(--surface-2);color:var(--muted);border:1px solid var(--line)}
+.mvpline{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--ink);border-top:1px dashed var(--line);padding-top:8px}
+.mvpline svg{color:var(--gold);flex:none}
+.filter{display:flex;gap:6px;flex-wrap:wrap}
+.filter button{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:6px 12px;font-size:13px;font-weight:600;cursor:pointer;color:var(--muted)}
+.filter button[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+
+/* Table */
+.tbl-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{font-size:11.5px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);text-align:right;padding:10px 8px;border-bottom:1px solid var(--line);white-space:nowrap}
+th.l,td.l{text-align:left}
+td{padding:11px 8px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+tr:last-child td{border-bottom:0}
+td.pos{width:34px;text-align:center;font-family:var(--display);font-weight:800;font-size:17px}
+td.team{white-space:normal;font-weight:600;min-width:130px}
+td.pts{font-family:var(--display);font-weight:800;font-size:18px}
+tr.us td{background:var(--blue-soft)}
+tr.us td.team{color:var(--blue)}
+.zone{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:6px;vertical-align:1px}
+.zone.up{background:var(--win)} .zone.rel{background:var(--amber)}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12.5px;color:var(--muted);padding:10px 14px;border-top:1px solid var(--line)}
+.col-x{display:none}
+@media (min-width:560px){.col-x{display:table-cell}}
+
+/* Roster: photo cards */
+.roster{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.pcard{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);overflow:hidden;display:flex;flex-direction:column;min-width:0}
+.pcard .pic{position:relative;aspect-ratio:4/5;max-width:100%;background:var(--photo);overflow:hidden}
+.pcard .pic img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 25%}
+.pcard .nr{position:absolute;left:8px;top:6px;font-family:var(--display);font-weight:800;font-size:34px;line-height:1;color:#08389a;text-shadow:0 1px 0 rgba(255,255,255,.7)}
+.pcard .badges{position:absolute;right:8px;top:8px;display:flex;flex-direction:column;gap:4px;align-items:flex-end}
+.pcard .badge{background:rgba(255,255,255,.92);color:#0c1a2e;border-radius:999px;padding:2px 8px;font-size:11px;font-weight:700;display:inline-flex;align-items:center;gap:4px}
+.pcard .badge svg{color:#b98900}
+button.pcard{font:inherit;color:inherit;text-align:left;padding:0;cursor:pointer;width:100%;transition:transform .15s ease,border-color .15s ease}
+button.pcard:hover{border-color:var(--blue)}
+button.pcard:active{transform:scale(.98)}
+.pcard .pic{display:block}
+.pcard .meta{padding:10px 12px 12px;display:flex;flex-direction:column;gap:2px;min-width:0}
+
+/* Player profile sheet */
+dialog.sheet{border:0;padding:0;background:var(--surface);color:var(--ink);width:min(560px,100%);max-width:100%;max-height:92vh;margin:auto auto 0;border-radius:22px 22px 0 0;overflow:auto;overscroll-behavior:contain}
+dialog.sheet::backdrop{background:rgba(4,10,22,.62)}
+@media (min-width:640px){dialog.sheet{margin:auto;border-radius:22px;max-height:88vh}}
+.pf-hero{position:relative;aspect-ratio:5/4;max-width:100%;background:var(--photo);overflow:hidden}
+.pf-hero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 30%}
+.pf-hero::after{content:"";position:absolute;inset:auto 0 0;height:55%;background:linear-gradient(transparent,rgba(6,20,52,.88))}
+.pf-nr{position:absolute;right:max(16px,env(safe-area-inset-right,0px));bottom:6px;z-index:1;font-family:var(--display);font-weight:800;font-size:84px;line-height:1;color:#fff;opacity:.95}
+.pf-name{position:absolute;left:max(16px,env(safe-area-inset-left,0px));bottom:14px;z-index:1;color:#fff;display:flex;flex-direction:column;gap:2px;min-width:0;max-width:70%}
+.pf-name .fn{font-size:15px;opacity:.85}
+.pf-name .ln{font-family:var(--display);font-weight:800;font-size:34px;line-height:.95;text-transform:uppercase;overflow-wrap:anywhere}
+.pf-name .role{font-size:13.5px;font-weight:600;color:#cfe0ff}
+.pf-close{position:absolute;top:10px;right:max(10px,env(safe-area-inset-right,0px));z-index:2;width:38px;height:38px;border-radius:50%;border:0;background:rgba(6,20,52,.6);color:#fff;font-size:22px;line-height:1;cursor:pointer;display:grid;place-items:center}
+.pf-body{display:flex;flex-direction:column;gap:18px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:16px calc(20px + env(safe-area-inset-bottom,0px))}
+.pf-body h3{font-family:var(--display);font-weight:700;font-size:14px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:0 0 8px}
+.stats.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+.tot{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px;padding:6px 0}
+.tot span{border-radius:10px;padding:8px 10px;text-align:center;font-weight:600;border:1px solid var(--line)}
+.tot span.on{background:var(--blue);color:var(--on-blue);border-color:var(--blue)}
+.tot span.off{color:var(--muted);text-decoration:line-through;text-decoration-color:var(--loss)}
+.tot span.both{background:var(--blue-soft);color:var(--blue);border-color:transparent}
+.tot i{font-style:normal;font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+
+/* Season charts */
+.chart{position:relative;max-width:620px}
+.chart svg{display:block;width:100%;height:auto;touch-action:pan-y}
+.chart .cap{display:flex;flex-direction:column;gap:3px;padding:12px 14px 0;min-height:58px}
+.chart .cap b{font-weight:700;font-size:14.5px}
+.chart .cap span{font-size:12.5px;color:var(--muted)}
+.chart .cap span.on{color:var(--ink)}
+.chart .cap span b{font-weight:700;color:var(--blue)}
+.chart .plot{padding:4px 8px 6px}
+.tip{position:absolute;pointer-events:none;background:var(--ink);color:var(--bg);border-radius:10px;padding:7px 10px;font-size:12.5px;line-height:1.35;white-space:nowrap;transform:translate(-50%,calc(-100% - 12px));opacity:0;transition:opacity .12s}
+.tip.show{opacity:1}
+.tip b{font-weight:700}
+.pcard .fn{font-size:13px;color:var(--muted);line-height:1.1}
+.pcard .ln{font-family:var(--display);font-weight:800;font-size:21px;line-height:1.05;text-transform:uppercase;letter-spacing:.01em;overflow-wrap:anywhere}
+.pcard .role{font-size:12.5px;color:var(--blue);font-weight:600;margin-top:2px}
+
+.gallery{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:6px;margin-inline:-2px}
+.gallery figure{margin:0;flex:0 0 min(62%,240px);scroll-snap-align:start;border-radius:var(--r);overflow:hidden;border:1px solid var(--line);background:var(--photo);position:relative}
+.gallery img{display:block;width:100%;aspect-ratio:9/16;max-width:100%;object-fit:cover}
+.gallery figcaption{position:absolute;left:0;right:0;bottom:0;padding:8px 10px;font-family:var(--display);font-weight:700;font-size:15px;letter-spacing:.04em;text-transform:uppercase;color:#fff;background:linear-gradient(transparent,rgba(8,24,60,.85))}
+
+/* Info rows */
+.rows{display:flex;flex-direction:column}
+.row{display:flex;justify-content:space-between;gap:12px;padding:12px 14px;border-top:1px solid var(--line);align-items:center}
+.row:first-child{border-top:0}
+.row .k{color:var(--muted);font-size:13.5px}
+.row .k.h{color:var(--ink);font-weight:700}
+.row .v{font-weight:600;text-align:right;min-width:0;overflow-wrap:anywhere}
+.row .v small{display:block;font-weight:400;color:var(--muted);font-size:12.5px}
+.links{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.link{display:flex;align-items:center;gap:10px;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:12px 14px;text-decoration:none;color:var(--ink);font-weight:600}
+.link svg{color:var(--blue);flex:none}
+.copy{border:1px solid var(--line);background:var(--surface-2);border-radius:8px;padding:4px 8px;font-size:12px;cursor:pointer;margin-left:6px}
+.note{font-size:12.5px;color:var(--muted);text-align:center;line-height:1.5}
+.empty{padding:16px;color:var(--muted);text-align:center}
+
+/* Tab bar */
+.tabs{position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--surface);border-top:1px solid var(--line);
+  padding-bottom:env(safe-area-inset-bottom,0px);padding-left:max(6px,env(safe-area-inset-left,0px));padding-right:max(6px,env(safe-area-inset-right,0px))}
+.tabs-in{max-width:720px;margin:0 auto;display:grid;grid-template-columns:repeat(5,1fr);height:var(--tabbar)}
+.tabs a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;text-decoration:none;color:var(--muted);font-size:11.5px;font-weight:600}
+.tabs a[aria-current="page"]{color:var(--blue)}
+.tabs a[aria-current="page"] svg{stroke-width:2.4}
+@media (prefers-reduced-motion:no-preference){.view{animation:in .18s ease-out}@keyframes in{from{opacity:.6;transform:translateY(4px)}to{opacity:1;transform:none}}}
+</style>
+
+<header class="top">
+  <div class="top-in">
+    <div class="crest"><img src="img/logo.jpg" alt="Vereinswappen TV Barntrup von 1865"></div>
+    <div class="brand"><b>TV Barntrup</b><span id="league">Volleyball Herren</span></div>
+  </div>
+</header>
+
+<main id="app"></main>
+
+<nav class="tabs" aria-label="Bereiche">
+  <div class="tabs-in">
+    <a href="#spieltag" data-v="spieltag"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 3c-1.5 3-1.5 6 0 9s1.5 6 0 9M3.6 8.5c3.2-.3 6 .7 8.4 3.5s5.2 3.8 8.4 3.5M5 18.5c1.5-3 4-4.8 7-6.5s5.5-3.5 7-6.5"/></svg>Spieltag</a>
+    <a href="#spielplan" data-v="spielplan"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>Spielplan</a>
+    <a href="#tabelle" data-v="tabelle"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h16M4 18h16M8 4v16"/></svg>Tabelle</a>
+    <a href="#kader" data-v="kader"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.2"/><path d="M3 19c.6-3.3 3-5 6-5s5.4 1.7 6 5"/><circle cx="17" cy="9" r="2.4"/><path d="M16.5 14c2.4.2 4 1.7 4.5 4.5"/></svg>Kader</a>
+    <a href="#verein" data-v="verein"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10.5 12 4l8 6.5V20H4z"/><path d="M10 20v-5h4v5"/></svg>Verein</a>
+  </div>
+</nav>
+
+<dialog class="sheet" id="profile" aria-label="Spielerprofil"></dialog>
+
+<script id="data" type="application/json">{"herren":{"league":"Bezirksklasse 30 Männer","matches":[{"no":2,"st":"Spieltag 1","date":"2026-09-24T18:30","home":"TV Barntrup","away":"TuS Kachtenhausen III","ref":null,"host":"TV Barntrup","hall":"Turnhalle Holstenkamp","city":"Barntrup","sets":[3,0],"balls":[75,57],"detail":[[25,14],[25,20],[25,23]]},{"no":1,"st":"Spieltag 1","date":"2026-09-26T12:00","home":"SV Höxter","away":"TV Lemgo II","ref":"TV Barntrup","host":"SV Höxter","hall":"Berufskolleg des Kreises Höxter","city":"Höxter","sets":[3,2],"balls":[110,101],"detail":[[26,24],[17,25],[25,10],[23,25],[19,17]]},{"no":5,"st":"Spieltag 2","date":"2026-10-03T12:00","home":"TV Barntrup","away":"VBC 69 Paderborn IV","ref":"TV Pivitsheide II","host":"TV Barntrup","hall":"Turnhalle Holstenkamp","city":"Barntrup","sets":[3,0],"balls":[75,59],"detail":[[25,21],[25,20],[25,18]]},{"no":6,"st":"Spieltag 2","date":"2026-10-03T13:30","home":"TV Pivitsheide II","away":"SV Höxter","ref":"TV Barntrup","host":"TV Barntrup","hall":"Turnhalle Holstenkamp","city":"Barntrup","sets":[1,3],"balls":[81,88],"detail":[[25,13],[17,25],[16,25],[23,25]]},{"no":12,"st":"Spieltag 3","date":"2026-10-14T18:30","home":"DJK Delbrück V","away":"TV Pivitsheide II","ref":null,"host":"DJK Delbrück V","hall":"Marienschule","city":"Delbrück","sets":[1,3],"balls":[89,97],"detail":[[17,25],[25,21],[24,26],[23,25]]},{"no":46,"st":"Spieltag 12","date":"2026-10-17T12:00","home":"VBC 69 Paderborn IV","away":"TuS Kachtenhausen III","ref":"DJK Delbrück V","host":"VBC 69 Paderborn IV","hall":"Pelizaeus-Gymnasium","city":"Paderborn","sets":[3,1],"balls":[99,74],"detail":[[25,15],[24,26],[25,17],[25,16]]},{"no":9,"st":"Spieltag 3","date":"2026-10-18T11:00","home":"TuS Kachtenhausen III","away":"SV Höxter","ref":"TV Barntrup","host":"TuS Kachtenhausen III","hall":"Grundschule Kachtenhausen","city":"Lage","sets":[2,3],"balls":[106,111],"detail":[[25,22],[25,21],[17,25],[25,27],[14,16]]},{"no":10,"st":"Spieltag 3","date":"2026-10-18T12:30","home":"TV Barntrup","away":"TV Lemgo II","ref":"TuS Kachtenhausen III","host":"TuS Kachtenhausen III","hall":"Grundschule Kachtenhausen","city":"Lage","sets":[3,0],"balls":[75,49],"detail":[[25,15],[25,20],[25,14]]},{"no":15,"st":"Spieltag 4","date":"2026-10-31T15:00","home":"TV Pivitsheide II","away":"TuS Kachtenhausen III","ref":"SV Höxter","host":"TV Pivitsheide II","hall":"Christian-Dietrich-Grabbe-Gymnasium (Halle neu)","city":"Detmold","sets":[3,0],"balls":[76,61],"detail":[[25,19],[25,18],[26,24]]},{"no":16,"st":"Spieltag 4","date":"2026-10-31T16:30","home":"SV Höxter","away":"VBC 69 Paderborn IV","ref":"TV Pivitsheide II","host":"TV Pivitsheide II","hall":"Christian-Dietrich-Grabbe-Gymnasium (Halle neu)","city":"Detmold","sets":[3,1],"balls":[93,90],"detail":[[25,23],[25,20],[18,25],[25,22]]},{"no":19,"st":"Spieltag 5","date":"2026-11-02T19:00","home":"SV Höxter","away":"TV Barntrup","ref":null,"host":"SV Höxter","hall":"Turnhalle Holstenkamp","city":"Barntrup","sets":[2,3],"balls":[96,102],"detail":[[25,21],[17,25],[25,15],[15,25],[14,16]]},{"no":40,"st":"Spieltag 10","date":"2026-11-14T15:30","home":"DJK Delbrück V","away":"TV Pivitsheide II","ref":"TuS Kachtenhausen III","host":"DJK Delbrück V","hall":"Neue Dreifachhalle","city":"Delbrück","sets":[1,3],"balls":[90,92],"detail":[[19,25],[25,16],[22,25],[24,26]]},{"no":18,"st":"Spieltag 5","date":"2026-11-14T17:00","home":"TuS Kachtenhausen III","away":"VBC 69 Paderborn IV","ref":"DJK Delbrück V","host":"DJK Delbrück V","hall":"Neue Dreifachhalle","city":"Delbrück","sets":[0,3],"balls":[58,77],"detail":[[11,25],[22,25],[25,27]]},{"no":20,"st":"Spieltag 5","date":"2026-11-15T14:30","home":"TV Pivitsheide II","away":"TV Lemgo II","ref":"SV Höxter","host":"SV Höxter","hall":"Berufskolleg des Kreises Höxter","city":"Höxter","sets":[3,0],"balls":[75,45],"detail":[[25,17],[25,14],[25,14]]},{"no":4,"st":"Spieltag 1","date":"2026-11-21T12:00","home":"VBC 69 Paderborn IV","away":"DJK Delbrück V","ref":"TV Pivitsheide II","host":"VBC 69 Paderborn IV","hall":"Pelizaeus-Gymnasium","city":"Paderborn","sets":[2,3],"balls":[108,101],"detail":[[24,26],[25,18],[21,25],[25,17],[13,15]]},{"no":43,"st":"Spieltag 11","date":"2026-11-21T13:30","home":"TV Pivitsheide II","away":"TuS Kachtenhausen III","ref":"VBC 69 Paderborn IV","host":"VBC 69 Paderborn IV","hall":"Pelizaeus-Gymnasium","city":"Paderborn","sets":[3,0],"balls":[75,0],"detail":[[25,0],[25,0],[25,0]]},{"no":25,"st":"Spieltag 7","date":"2026-11-24T19:00","home":"TV Pivitsheide II","away":"TV Barntrup","ref":null,"host":"TV Pivitsheide II","hall":"Christian-Dietrich-Grabbe-Gymnasium (Halle neu)","city":"Detmold","sets":[1,3],"balls":[87,93],"detail":[[16,25],[23,25],[25,18],[23,25]]},{"no":23,"st":"Spieltag 6","date":"2026-11-29T11:00","home":"TuS Kachtenhausen III","away":"TV Lemgo II","ref":"DJK Delbrück V","host":"TuS Kachtenhausen III","hall":"Grundschule Kachtenhausen","city":"Lage","sets":[3,1],"balls":[96,69],"detail":[[25,16],[21,25],[25,11],[25,17]]},{"no":24,"st":"Spieltag 6","date":"2026-11-29T12:30","home":"DJK Delbrück V","away":"TV Barntrup","ref":"TuS Kachtenhausen III","host":"TuS Kachtenhausen III","hall":"Grundschule Kachtenhausen","city":"Lage","sets":[3,2],"balls":[104,100],"detail":[[23,25],[25,21],[16,25],[25,20],[15,9]]},{"no":27,"st":"Spieltag 7","date":"2026-12-12T13:00","home":"TV Lemgo II","away":"VBC 69 Paderborn IV","ref":"TuS Kachtenhausen III","host":"TV Lemgo II","hall":"Grundschule Kampstraße","city":"Lemgo","sets":null,"balls":null,"detail":[]},{"no":7,"st":"Spieltag 2","date":"2026-12-12T14:30","home":"DJK Delbrück V","away":"TuS Kachtenhausen III","ref":"TV Lemgo II","host":"TV Lemgo II","hall":"Grundschule Kampstraße","city":"Lemgo","sets":null,"balls":null,"detail":[]},{"no":26,"st":"Spieltag 7","date":"2026-12-13T12:30","home":"SV Höxter","away":"DJK Delbrück V","ref":"TV Pivitsheide II","host":"TV Pivitsheide II","hall":"Christian-Dietrich-Grabbe-Gymnasium (Halle alt)","city":"Detmold","sets":null,"balls":null,"detail":[]},{"no":29,"st":"Spieltag 8","date":"2026-12-19T12:00","home":"TV Lemgo II","away":"SV Höxter","ref":"TuS Kachtenhausen III","host":"TV Lemgo II","hall":"Grundschule Kampstraße","city":"Lemgo","sets":null,"balls":null,"detail":[]},{"no":30,"st":"Spieltag 8","date":"2026-12-19T13:30","home":"TuS Kachtenhausen III","away":"TV Barntrup","ref":"TV Lemgo II","host":"TV Lemgo II","hall":"Grundschule Kampstraße","city":"Lemgo","sets":null,"balls":null,"detail":[]},{"no":54,"st":"Spieltag 14","date":"2027-01-09T12:00","home":"DJK Delbrück V","away":"SV Höxter","ref":"VBC 69 Paderborn IV","host":"DJK Delbrück V","hall":"Neue Dreifachhalle","city":"Delbrück","sets":null,"balls":null,"detail":[]},{"no":21,"st":"Spieltag 6","date":"2027-01-09T13:30","home":"VBC 69 Paderborn IV","away":"TV Pivitsheide II","ref":"DJK Delbrück V","host":"DJK Delbrück V","hall":"Neue Dreifachhalle","city":"Delbrück","sets":null,"balls":null,"detail":[]},{"no":33,"st":"Spieltag 9","date":"2027-01-16T12:00","home":"VBC 69 Paderborn IV","away":"TV Barntrup","ref":"TV Lemgo II","host":"VBC 69 Paderborn IV","hall":"Pelizaeus-Gymnasium","city":"Paderborn","sets":null,"balls":null,"detail":[]},{"no":13,"st":"Spieltag 4","date":"2027-01-16T13:30","home":"TV Lemgo II","away":"DJK Delbrück V","ref":"VBC 69 Paderborn IV","host":"VBC 69 Paderborn IV","hall":"Pelizaeus-Gymnasium","city":"Paderborn","sets":null,"balls":null,"detail":[]},{"no":35,"st":"Spieltag 9","date":"2027-01-17T11:00","home":"TuS Kachtenhausen III","away":"DJK Delbrück V","ref":"SV Höxter","host":"TuS Kachtenhausen III","hall":"Grundschule Kachtenhausen","city":"Lage","sets":null,"balls":null,"detail":[]},{"no":36,"st":"Spieltag 9","date":"2027-01-17T12:30","home":"SV Höxter","away":"TV Pivitsheide II","ref":"TuS Kachtenhausen III","host":"TuS Kachtenhausen III","hall":"Grundschule Kachtenhausen","city":"Lage","sets":null,"balls":null,"detail":[]},{"no":51,"st":"Spieltag 13","date":"2027-01-23T10:00","home":"TV Lemgo II","away":"TuS Kachtenhausen III","ref":"DJK Delbrück V","host":"TV Lemgo II","hall":"","city":"","sets":null,"balls":null,"detail":[]},{"no":32,"st":"Spieltag 8","date":"2027-01-23T12:30","home":"DJK Delbrück V","away":"VBC 69 Paderborn IV","ref":"TV Lemgo II","host":"TV Lemgo II","hall":"","city":"","sets":null,"balls":null,"detail":[]},{"no":37,"st":"Spieltag 10","date":"2027-01-30T12:00","home":"SV Höxter","away":"TuS Kachtenhausen III","ref":"TV Lemgo II","host":"SV Höxter","hall":"Berufskolleg des Kreises Höxter","city":"Höxter","sets":null,"balls":null,"detail":[]},{"no":38,"st":"Spieltag 10","date":"2027-01-30T13:30","home":"TV Lemgo II","away":"TV Barntrup","ref":"SV Höxter","host":"SV Höxter","hall":"Berufskolleg des Kreises Höxter","city":"Höxter","sets":null,"balls":null,"detail":[]},{"no":41,"st":"Spieltag 11","date":"2027-02-13T14:00","home":"DJK Delbrück V","away":"TV Lemgo II","ref":"VBC 69 Paderborn IV","host":"DJK Delbrück V","hall":"Neue Dreifachhalle","city":"Delbrück","sets":null,"balls":null,"detail":[]},{"no":42,"st":"Spieltag 11","date":"2027-02-13T15:30","home":"VBC 69 Paderborn IV","away":"SV Höxter","ref":"DJK Delbrück V","host":"DJK Delbrück V","hall":"Neue Dreifachhalle","city":"Delbrück","sets":null,"balls":null,"detail":[]},{"no":47,"st":"Spieltag 12","date":"2027-02-20T12:00","home":"TV Barntrup","away":"SV Höxter","ref":"TV Lemgo II","host":"TV Barntrup","hall":"Turnhalle Holstenkamp","city":"Barntrup","sets":null,"balls":null,"detail":[]},{"no":48,"st":"Spieltag 12","date":"2027-02-20T13:30","home":"TV Lemgo II","away":"TV Pivitsheide II","ref":"TV Barntrup","host":"TV Barntrup","hall":"Turnhalle Holstenkamp","city":"Barntrup","sets":null,"balls":null,"detail":[]},{"no":49,"st":"Spieltag 13","date":"2027-03-07T11:00","home":"TV Pivitsheide II","away":"VBC 69 Paderborn IV","ref":"TV Barntrup","host":"TV Pivitsheide II","hall":"Christian-Dietrich-Grabbe-Gymnasium (Halle neu)","city":"Detmold","sets":null,"balls":null,"detail":[]},{"no":50,"st":"Spieltag 13","date":"2027-03-07T12:30","home":"TV Barntrup","away":"DJK Delbrück V","ref":"TV Pivitsheide II","host":"TV Pivitsheide II","hall":"Christian-Dietrich-Grabbe-Gymnasium (Halle neu)","city":"Detmold","sets":null,"balls":null,"detail":[]},{"no":53,"st":"Spieltag 14","date":"2027-03-20T12:00","home":"TV Barntrup","away":"TV Pivitsheide II","ref":"VBC 69 Paderborn IV","host":"TV Barntrup","hall":"Turnhalle Holstenkamp","city":"Barntrup","sets":null,"balls":null,"detail":[]},{"no":55,"st":"Spieltag 14","date":"2027-03-20T13:30","home":"VBC 69 Paderborn IV","away":"TV Lemgo II","ref":"TV Barntrup","host":"TV Barntrup","hall":"Turnhalle Holstenkamp","city":"Barntrup","sets":null,"balls":null,"detail":[]}]}}</script>
+<script>
+(function(){
+const LEAGUE = JSON.parse(document.getElementById('data').textContent).herren;
+const US = 'TV Barntrup';
+const IG = 'https://www.instagram.com/tv_barntrupvolleyball/';
+
+/* Kader: Name, Rückennummer (null = unbekannt), Position (vom Team angegeben), Foto */
+const POSITIONS = ['Zuspieler','Außenangreifer','Mittelblocker','Diagonalangreifer'];
+/* Steckbrief laut Vorstellungspost auf Instagram: age, cm, shoe, idol, red(flag), bribe (womit bestechen),
+   tot = This-or-that: [Angriff|Annahme, Molten|Mikasa, Heim|Auswärts], null = nichts gestrichen */
+const P = 'https://www.instagram.com/p/';
+const ROSTER = [
+  {n:'Marcel Klippenstein', nr:1,  pos:'Zuspieler', img:'img/marcel-klippenstein.jpg', contact:true, post:P+'Dd4FVP7jlYS/',
+   age:20, cm:183, shoe:'WoW 5 Ultra V2', red:'Schwarze Socken, enge Halle', idol:'Dennis Schulz', bribe:'Volleyballschuhe', tot:['Angriff','Mikasa','Heim']},
+  {n:'Tim Derksen',         nr:6,  pos:'Zuspieler', img:'img/tim-derksen.jpg', post:P+'Dd9ef2Vjt37/',
+   age:18, cm:183, shoe:'Asics Gel-Rocket 11', red:'Sporthose', idol:'Opa', bribe:'Sprit fürs Auto', tot:['Angriff','Molten','Auswärts']},
+  {n:'Dima Matweew',        nr:11, pos:'Zuspieler', img:'img/dima-matweew.jpg', post:P+'DeG__-BjlU3/',
+   age:43, cm:179, shoe:'Asics Sky Elite FF 4', red:'Schlechte Laune', idol:'Kageyama', bribe:'Kalte Cola', tot:['Angriff','Molten','Heim']},
+  {n:'Danny Willer',        nr:4,  pos:'Außenangreifer', img:'img/danny-willer.jpg', post:P+'Dd6t8dRjhgn/',
+   age:20, cm:194, shoe:'WoW 5 Ultra V2', red:'Asics', idol:'Bokuto', bribe:'Kaugummi', tot:['Angriff','Molten','Auswärts']},
+  {n:'Nico Klippenstein',   nr:7,  pos:'Außenangreifer', img:'img/nico-klippenstein.jpg', contact:true, post:P+'Dd_Si0tDp5e/',
+   age:23, cm:185, shoe:'Nike Giannis Immortality 4', red:'Staubiger Hallenboden', idol:'René Klippenstein', bribe:'Döner von Krispy', tot:['Annahme','Molten','Heim']},
+  {n:'Dorian Petkau',       nr:10, pos:'Außenangreifer', img:'img/dorian-petkau.jpg', post:P+'DeC3cEOjrqp/',
+   age:18, cm:184, shoe:'Asics', red:'Kann Fehler nicht zugeben', idol:'Wilfredo León', bribe:'Parfum', tot:['Angriff','Mikasa','Heim']},
+  {n:'Matthias Klippenstein',nr:12, pos:'Außenangreifer', img:'img/matthias-klippenstein.jpg', post:P+'DeJZvo-jqWa/',
+   age:35, cm:179, shoe:'Nike Giannis Immortality 4', red:'Jugendwörter', idol:'Yuji Nishida', bribe:'Süßigkeiten', tot:[null,'Molten','Heim']},
+  {n:'Raphael Kettler',     nr:3,  pos:'Mittelblocker', img:'img/raphael-kettler.jpg', post:P+'Dd6GQ9GjuIB/',
+   age:23, cm:183, shoe:'Hauptsache nicht barfuß', red:'Diese Diskutierprofis', idol:'Silas Block', bribe:'Döner und Rückenmassage', tot:['Angriff',null,'Heim']},
+  {n:'Noah Heidebrecht',    nr:5,  pos:'Mittelblocker', img:'img/noah-heidebrecht.jpg', captain:true, post:P+'Dd8uq3tjibE/',
+   age:19, cm:187, shoe:'Mizuno Wave Momentum 2', red:'Ball mit dem Fuß nehmen', idol:'Herr Bauer', bribe:'Döner nach dem Spiel', tot:['Angriff','Molten','Heim']},
+  {n:'Luan Wiebe',          nr:8,  pos:'Mittelblocker', img:'img/luan-wiebe.jpg', post:P+'Dd_2Ki6DjFm/',
+   age:20, cm:185, shoe:'Asics Game FF', red:'Schienbeinschoner', idol:'Wilfredo León', bribe:'Wassermelone und Hühnchen', tot:['Annahme','Molten','Heim']},
+  {n:'Danny Heidebrecht',   nr:9,  pos:'Mittelblocker', img:'img/danny-heidebrecht.jpg', post:P+'DeCqu_PjrYe/',
+   age:21, cm:193, shoe:'Jordan', red:'Nach dem Spiel nicht duschen', idol:'Boyer', bribe:'Carhartt-Klamotten', tot:['Angriff','Molten','Heim']},
+  {n:'Marcus Günter',       nr:2,  pos:'Diagonalangreifer', img:'img/marcus-gunter.jpg', post:P+'Dd4m3lwDpGE/',
+   age:19, cm:180, shoe:'WoW 808 5 Ultra', red:'Schlechte Schiedsrichter', idol:'Georg Grozer Jr.', bribe:'Kalte Spezi Zero', tot:['Angriff','Mikasa','Heim']},
+  {n:'Nico Enns',           nr:10, pos:'Diagonalangreifer', img:'img/nico-enns.jpg', post:P+'DeMe3DZjup4/', newbie:true,
+   age:19, cm:184, shoe:'LeBron 21 EP', red:'Sportbrille wie ein NASA-Pilot', idol:'Alex Loboda', bribe:'Kalte Spezi', tot:['Angriff','Mikasa','Heim']},
+  {n:'Giuliano Martens',    nr:3,  pos:'Diagonalangreifer', img:'img/giuliano-martens.jpg', post:P+'DeMKUdlDmEN/', newbie:true,
+   age:21, cm:192, shoe:'WoW 5 Ultra V2', red:'Baustrahler in der Halle', idol:'Yuji Nishida', bribe:'Tankgeld', tot:['Angriff','Mikasa','Auswärts']}
+].map(p=>({...p, action:p.img.replace('img/','img/action-')}));
+const TOT = [['Angriff','Annahme'],['Molten','Mikasa'],['Heim','Auswärts']];
+/* Positions-Gruppenfotos aus dem Instagram-Highlight „Kader 26/27“ */
+const GROUPS = [
+  {pos:'Zuspieler', img:'img/gruppe-zuspiel.jpg'},
+  {pos:'Außenangreifer', img:'img/gruppe-aussen.jpg'},
+  {pos:'Mittelblocker', img:'img/gruppe-mitte.jpg'},
+  {pos:'Diagonalangreifer', img:'img/gruppe-diagonal.jpg'}
+];
+/* MVPs laut Instagram (@tv_barntrupvolleyball, Posts und Highlight „MVP“). day = Spieltag-Datum, neueste zuerst */
+const MVPS = [
+  {day:'2026-11-24', n:'Danny Heidebrecht',  post:'https://www.instagram.com/p/DgM8gnliE5w/'},
+  {day:'2026-11-02', n:'Nico Enns',          post:'https://www.instagram.com/p/DfSvKUPlRBd/'},
+  {day:'2026-10-18', n:'Danny Willer',       post:'https://www.instagram.com/stories/highlights/17915861382530635/'},
+  {day:'2026-10-03', n:'Marcel Klippenstein',post:'https://www.instagram.com/p/DeJ5LJDDnvx/'}
+];
+/* Kreispokal (nicht im Liga-Ergebnisdienst) */
+const CUP = [
+  {st:'Kreispokal · Viertelfinale', date:'2026-09-21T18:00', home:'TV Barntrup', away:'TuS Kachtenhausen III', hall:'Turnhalle Holstenkamp', city:'Barntrup', sets:[3,1], balls:null, detail:[], ref:null, cup:true},
+  {st:'Kreispokal · Halbfinale', date:'2026-10-27T20:00', home:'TV Barntrup', away:'Kohlstädt', hall:'Am Kuhlhof 2', city:'Schlangen', sets:[0,3], balls:null, detail:[], ref:null, cup:true}
+];
+const CONTACTS = [{n:'Marcel Klippenstein',p:'0176 48079878'},{n:'Nico Klippenstein',p:'0173 7953683'}];
+const TRAINING = [{d:'Montag',t:'18:15–22:00 Uhr'},{d:'Donnerstag',t:'20:00–22:00 Uhr',x:'nur April bis Oktober'}];
+const YOUTH = {contacts:[{n:'Marcel Klippenstein',p:'0176 48079878'},{n:'René Klippenstein',p:'0157 50442756'}],training:[{d:'Montag',t:'18:15–20:15 Uhr'}]};
+const ZONES = {up:[1],rel:[2]};
+const SAMS = 'https://ergebnisdienst.volleyball.nrw/cms/home/erwachsene/bezirksklassen/bezirksklassen_maenner/bezirksklasse_30_maenner.xhtml?LeaguePresenter.view=resultTable&LeaguePresenter.matchSeriesId=116022522';
+const SPONSORS = [
+  {n:'Autohaus Sievert GmbH',a:'Hamelner Str. 60, 32683 Barntrup'},
+  {n:'Klippenstein & Kryker GmbH & Co. KG',a:'Im Kälbertal 30, 32683 Barntrup'},
+  {n:'Stadt-Apotheke',a:'Hamelner Straße 1A, 32683 Barntrup'}
+];
+const STAND = '30.11.2026';
+/* Live-Ticker: offizieller WVV-Ticker (SAMS). Spiele erscheinen dort ca. eine Woche vor Anpfiff.
+   Direkten Spiel-Link aus der App „Mein Volleyball“ hier pro Spielnummer eintragen, z. B. {30:'https://…'} */
+const TICKER = 'https://wvv.sams-ticker.de/matchSeries/879137bf-a7e1-45a8-ae6a-f812b1b43482';
+const TICKERS = {};
+
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const app = document.getElementById('app');
+const VIEWS = ['spieltag','spielplan','tabelle','kader','verein'];
+let planFilter = 'ours';
+
+const D = s => new Date(s);
+const WD = ['So','Mo','Di','Mi','Do','Fr','Sa'];
+const MON = ['Januar','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember'];
+const fmtDate = d => `${WD[d.getDay()]}, ${String(d.getDate()).padStart(2,'0')}.${String(d.getMonth()+1).padStart(2,'0')}.`;
+const fmtLong = d => `${['Sonntag','Montag','Dienstag','Mittwoch','Donnerstag','Freitag','Samstag'][d.getDay()]}, ${d.getDate()}. ${MON[d.getMonth()]}`;
+const fmtTime = d => `${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`;
+const isUs = n => n === US;
+const ours = m => isUs(m.home) || isUs(m.away);
+const player = n => ROSTER.find(p=>p.n===n);
+const mvpFor = m => ours(m) ? MVPS.find(x=>x.day===m.date.slice(0,10)) : null;
+const mvpCount = n => MVPS.filter(x=>x.n===n).length;
+const ALL = [...LEAGUE.matches, ...CUP].sort((a,b)=>a.date.localeCompare(b.date));
+
+function countdown(d){
+  const now = new Date(); const a = new Date(now.getFullYear(),now.getMonth(),now.getDate()); const b = new Date(d.getFullYear(),d.getMonth(),d.getDate());
+  const days = Math.round((b-a)/864e5);
+  if(days<=0) return d > now ? 'Heute' : 'Läuft gerade';
+  if(days===1) return 'Morgen';
+  return `in ${days} Tagen`;
+}
+function result(m){
+  if(!m.sets) return null;
+  const h = isUs(m.home); const me = h?m.sets[0]:m.sets[1]; const op = h?m.sets[1]:m.sets[0];
+  return {win: me>op, me, op};
+}
+function computeTable(ms){
+  const t = {};
+  ms.forEach(m=>{[m.home,m.away].forEach(n=>{ t[n] ??= {team:n,sp:0,s:0,n:0,pts:0,sw:0,sl:0,bw:0,bl:0}; });
+    if(!m.sets) return; const [a,b]=m.sets;
+    [[t[m.home],a,b,m.balls[0],m.balls[1]],[t[m.away],b,a,m.balls[1],m.balls[0]]].forEach(([x,me,op,bm,bo])=>{
+      x.sp++; x.sw+=me; x.sl+=op; x.bw+=bm; x.bl+=bo;
+      if(me>op){x.s++; x.pts += op<2?3:2} else {x.n++; x.pts += me===2?1:0}
+    });
+  });
+  const q=(a,b)=> b===0 ? (a>0?Infinity:0) : a/b;
+  return Object.values(t).sort((x,y)=> y.pts-x.pts || y.s-x.s || q(y.sw,y.sl)-q(x.sw,x.sl) || q(y.bw,y.bl)-q(x.bw,x.bl) || x.team.localeCompare(y.team));
+}
+const icon = {
+  pin:'<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>',
+  clock:'<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
+  whistle:'<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="14" r="5"/><path d="M13 11l8-4v4l-6 2"/></svg>',
+  trophy:'<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 6H4v1a3 3 0 0 0 3 3M17 6h3v1a3 3 0 0 1-3 3M12 14v4M8 20h8"/></svg>',
+  ext:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>'
+};
+
+function mapLink(m, inner){
+  if(!m.hall && !m.city) return `<span>${inner}</span>`;
+  const q = encodeURIComponent([m.hall, m.city].filter(Boolean).join(', '));
+  return `<a class="map" href="https://www.google.com/maps/search/?api=1&query=${q}" target="_blank" rel="noopener" aria-label="${esc(m.hall)} in Karten öffnen">${inner}</a>`;
+}
+function matchCard(m){
+  const d = D(m.date), r = result(m), mine = ours(m), mvp = mvpFor(m);
+  const hw = m.sets && m.sets[0]>m.sets[1], aw = m.sets && m.sets[1]>m.sets[0];
+  let badge = '';
+  if(mine && r) badge = `<span class="res ${r.win?'w':'l'}">${r.win?'Sieg':'Niederlage'}</span>`;
+  else if(!m.sets && d < new Date()) badge = `<span class="res o">Kein Ergebnis</span>`;
+  else if(isUs(m.ref)) badge = `<span class="tag ref">Wir pfeifen</span>`;
+  else if(m.cup) badge = `<span class="tag cup">Pokal</span>`;
+  const sets = m.detail && m.detail.length ? `<div class="sets num">${m.detail.map(s=>`<span>${s[0]}:${s[1]}</span>`).join('')}</div>` : mapLink(m, `${esc(m.hall)}, ${esc(m.city)}`);
+  return `<article class="match${m.cup?' cupm':mine?' ours':''}">
+    <div class="mhead"><span class="st">${esc(m.st)}</span><span class="num">${fmtDate(d)} · ${fmtTime(d)} Uhr</span></div>
+    <div class="mbody">
+      <div class="mteam${isUs(m.home)?' us':''}${m.sets&&!hw?' lost':''}">${esc(m.home)}</div><div class="mset num">${m.sets?m.sets[0]:''}</div>
+      <div class="mteam${isUs(m.away)?' us':''}${m.sets&&!aw?' lost':''}">${esc(m.away)}</div><div class="mset num">${m.sets?m.sets[1]:''}</div>
+    </div>
+    <div class="mfoot">${sets}${badge}</div>
+    ${mvp?`<div class="mvpline">${icon.trophy}<span>MVP: <b>${esc(mvp.n)}</b></span></div>`:''}
+  </article>`;
+}
+
+function vSpieltag(){
+  const ms = LEAGUE.matches, now = new Date();
+  const mine = ALL.filter(ours);
+  const next = mine.find(m=>!m.sets && D(m.date) >= new Date(now.getTime()-3*36e5));
+  const played = ms.filter(m=>ours(m) && m.sets);
+  const last = mine.filter(m=>m.sets).pop();
+  const tbl = computeTable(ms); const pos = tbl.findIndex(x=>isUs(x.team))+1; const me = tbl[pos-1];
+  let html = `<div><h1 class="vt">Herren 1</h1><p class="vt-sub">${esc(LEAGUE.league)} · Saison 2026/27</p></div>`;
+  if(next){
+    const d = D(next.date), home = isUs(next.home);
+    const sameDay = ms.filter(m=> m.date.slice(0,10)===next.date.slice(0,10) && m.hall===next.hall);
+    html += `<section class="hero" aria-label="Nächstes Spiel">
+      <div class="hero-top"><span>Nächstes Spiel · ${esc(next.st)}</span><span class="count">${countdown(d)}</span></div>
+      <div class="vs"><div class="t${home?' us':''}">${esc(next.home)}</div><div class="x">vs</div><div class="t${!home?' us':''}">${esc(next.away)}</div></div>
+      <div class="hero-meta"><span>${icon.clock}${fmtLong(d)}, ${fmtTime(d)} Uhr</span>${mapLink(next, `${icon.pin}${esc(next.hall)}, ${esc(next.city)}`)}${next.ref?`<span>${icon.whistle}Schiri: ${esc(next.ref)}</span>`:''}</div>
+      ${next.cup?'':`<div class="tk-wrap"><a class="tk" href="${esc(TICKERS[next.no]||TICKER)}" target="_blank" rel="noopener"><span class="dot"></span>Live-Ticker</a><small>Nur Bezirksklasse 30 · Punkt für Punkt live, ohne App</small></div>`}
+    </section>`;
+    if(sameDay.length>1){
+      html += `<section><h2>Programm in der Halle</h2><div class="panel day">${sameDay.map(m=>{
+        const role = ours(m)?'<span class="tag play">Wir spielen</span>':isUs(m.ref)?'<span class="tag ref">Wir pfeifen</span>':'';
+        return `<div class="day-row"><time class="num">${fmtTime(D(m.date))}</time><div class="who"><b>${esc(m.home)}</b> – <b>${esc(m.away)}</b></div>${role}</div>`;}).join('')}</div></section>`;
+    }
+  } else {
+    html += `<section class="hero done"><div class="hero-top"><span>Saison</span></div><p style="margin:10px 0 0">Keine weiteren Spiele im Plan.</p></section>`;
+  }
+  html += `<section><h2>Liga bisher</h2><div class="panel stats">
+    <div class="stat"><b class="num">${pos}.</b><span>Platz</span></div>
+    <div class="stat"><b class="num">${me.pts}</b><span>Punkte</span></div>
+    <div class="stat"><b class="num">${me.s}–${me.n}</b><span>Siege</span></div>
+    <div class="stat"><b class="num">${me.sw}:${me.sl}</b><span>Sätze</span></div>
+  </div></section>`;
+  if(played.length){
+    html += `<section><h2>Form · letzte ${Math.min(5,played.length)} Ligaspiele</h2><div class="form">${played.slice(-5).map(m=>{const r=result(m);return `<span class="chip ${r.win?'w':'l'}" title="${esc(m.home)} – ${esc(m.away)} ${m.sets[0]}:${m.sets[1]}">${r.win?'S':'N'}</span>`}).join('')}</div></section>`;
+  }
+  if(MVPS.length){
+    html += `<section><h2>Letzte MVPs</h2><div class="panel mvps">${MVPS.map(x=>{
+      const m = ALL.find(m=>ours(m) && m.date.slice(0,10)===x.day); const p = player(x.n);
+      const opp = m ? (isUs(m.home)?m.away:m.home) : ''; const r = m && result(m);
+      return `<a class="mvp" href="${x.post}" target="_blank" rel="noopener"><span class="ph">${p?`<img src="${p.img}" alt="" loading="lazy">`:''}</span>
+        <span><b>${esc(x.n)}</b><small>${r?`${r.me}:${r.op} gegen ${esc(opp)}`:''}</small></span>
+        <span class="when"><span class="trophy">${icon.trophy}MVP</span><br>${fmtDate(D(x.day))}</span></a>`;}).join('')}</div></section>`;
+  }
+  if(last){ html += `<section><h2>Letztes Ergebnis</h2>${matchCard(last)}</section>`; }
+  const refs = ms.filter(m=>isUs(m.ref) && !m.sets && D(m.date)>=now).slice(0,2);
+  if(refs.length){ html += `<section><h2>Nächste Schiri-Einsätze</h2><div class="mlist">${refs.map(matchCard).join('')}</div></section>`; }
+  return html;
+}
+
+function vSpielplan(){
+  const list = ALL.filter(m => planFilter==='all' ? !m.cup : planFilter==='ref' ? isUs(m.ref) : ours(m));
+  let html = `<div><h1 class="vt">Spielplan</h1><p class="vt-sub">${esc(LEAGUE.league)} und Pokal</p></div>
+    <div class="filter" role="group" aria-label="Filter">
+      <button id="f-ours" data-f="ours" aria-pressed="${planFilter==='ours'}">Unsere Spiele</button>
+      <button id="f-ref" data-f="ref" aria-pressed="${planFilter==='ref'}">Schiri-Dienste</button>
+      <button id="f-all" data-f="all" aria-pressed="${planFilter==='all'}">Ganze Liga</button>
+    </div><div class="mlist">`;
+  let mon = '';
+  list.forEach(m=>{ const d=D(m.date); const k=MON[d.getMonth()]+' '+d.getFullYear(); if(k!==mon){mon=k; html+=`<div class="month">${k}</div>`;} html+=matchCard(m); });
+  if(!list.length) html += `<div class="empty">Keine Spiele für diesen Filter.</div>`;
+  return html + `</div>`;
+}
+
+function vTabelle(){
+  const tbl = computeTable(LEAGUE.matches);
+  const rows = tbl.map((x,i)=>{ const p=i+1; const zone = ZONES.up.includes(p)?'<span class="zone up" aria-label="Aufstiegsplatz"></span>':ZONES.rel.includes(p)?'<span class="zone rel" aria-label="Relegationsplatz"></span>':'';
+    return `<tr class="${isUs(x.team)?'us':''}"><td class="pos num">${p}</td><td class="l team">${zone}${esc(x.team)}</td><td class="num">${x.sp}</td><td class="num">${x.s}</td><td class="num col-x">${x.n}</td><td class="num">${x.sw}:${x.sl}</td><td class="num col-x">${x.bw}:${x.bl}</td><td class="num pts">${x.pts}</td></tr>`;}).join('');
+  return `<div><h1 class="vt">Tabelle</h1><p class="vt-sub">${esc(LEAGUE.league)}</p></div>
+  <div class="panel"><div class="tbl-wrap"><table>
+    <thead><tr><th>#</th><th class="l">Mannschaft</th><th title="Spiele">Sp</th><th title="Siege">S</th><th class="col-x" title="Niederlagen">N</th><th>Sätze</th><th class="col-x">Bälle</th><th>Pkt</th></tr></thead>
+    <tbody>${rows}</tbody></table></div>
+    <div class="legend"><span><span class="zone up"></span>Aufstieg</span><span><span class="zone rel"></span>Relegation</span><span>3:0 / 3:1 = 3 Pkt · 3:2 = 2 · 2:3 = 1</span></div>
+  </div>
+  ${seasonCharts()}`;
+}
+
+/* ---------- Saisonverlauf ---------- */
+function seasonSeries(){
+  const ms = LEAGUE.matches;
+  return ms.filter(m=>ours(m) && m.sets).map(m=>{
+    const upto = ms.map(x=> x.sets && x.date<=m.date ? x : {...x, sets:null, balls:null});
+    const t = computeTable(upto); const us = isUs(m.home);
+    return {m, table:t, pts:t.find(x=>isUs(x.team)).pts, pos:t.findIndex(x=>isUs(x.team))+1, teams:t.length, opp: us?m.away:m.home, r:result(m),
+            bd: us ? m.balls[0]-m.balls[1] : m.balls[1]-m.balls[0], bf: us?m.balls[0]:m.balls[1], ba: us?m.balls[1]:m.balls[0]};
+  });
+}
+const dShort = d => `${d.getDate()}.${d.getMonth()+1}.`;
+const VB = {W:340, H:200, L:30, R:16, T:16, B:30};
+function xAt(i,n){ const {W,L,R}=VB; return n<2 ? L+(W-L-R)/2 : L+16 + i*(W-L-R-32)/(n-1); }
+/* Tabellenrennen (Bump-Chart): Platz aller Teams nach jedem unserer Ligaspiele */
+const PV = {W:360, H:236, L:26, R:100, T:16, B:30};
+function xP(i,n){ const {W,L,R}=PV; return n<2 ? L+(W-L-R)/2 : L+14 + i*(W-L-R-28)/(n-1); }
+const short = n => n.replace(/^(TV|SV|DJK|TuS|VBC 69)\s+/,'');
+function bump(pts){ return pts.map((q,i)=>{ if(!i) return `M${q[0].toFixed(1)} ${q[1].toFixed(1)}`; const p=pts[i-1], dx=(q[0]-p[0])/2;
+  return `C${(p[0]+dx).toFixed(1)} ${p[1].toFixed(1)} ${(q[0]-dx).toFixed(1)} ${q[1].toFixed(1)} ${q[0].toFixed(1)} ${q[1].toFixed(1)}`; }).join(' '); }
+function placeChart(S){
+  const {W,H,T,B,L,R}=PV, N=S[0].teams, y=p=>T+(p-1)*(H-T-B)/(N-1), n=S.length, h=(H-T-B)/(N-1);
+  const posOf = (s,team)=> s.table.findIndex(x=>x.team===team)+1;
+  const teams = S[n-1].table.map(x=>x.team);
+  let g='';
+  for(let p=1;p<=N;p++){
+    const band = ZONES.up.includes(p)?'var(--win-soft)':ZONES.rel.includes(p)?'var(--amber-soft)':'';
+    if(band) g+=`<rect x="${L}" y="${(y(p)-h/2).toFixed(1)}" width="${W-L-R+6}" height="${h.toFixed(1)}" rx="4" fill="${band}"/>`;
+    g+=`<text x="${L-8}" y="${y(p)+4}" text-anchor="end" font-size="11" font-weight="600" fill="var(--muted)">${p}.</text>`;
+  }
+  g+=`<line class="xh" x1="0" x2="0" y1="${T-10}" y2="${H-B+4}" stroke="var(--muted)" stroke-width="1" stroke-dasharray="3 3" opacity="0"/>`;
+  teams.filter(t=>!isUs(t)).forEach(t=>{
+    const pts=S.map((s,i)=>[xP(i,n),y(posOf(s,t))]), lq=pts[n-1];
+    g+=`<path d="${bump(pts)}" fill="none" stroke="var(--muted)" stroke-opacity=".38" stroke-width="2" stroke-linecap="round"/>`;
+    g+=`<circle cx="${lq[0].toFixed(1)}" cy="${lq[1].toFixed(1)}" r="3" fill="var(--muted)" fill-opacity=".6"/>`;
+    g+=`<text x="${(lq[0]+10).toFixed(1)}" y="${(lq[1]+4).toFixed(1)}" font-size="10.5" fill="var(--muted)">${esc(short(t))}</text>`;
+  });
+  const us=S.map((s,i)=>[xP(i,n),y(s.pos)]), lu=us[n-1];
+  g+=`<path d="${bump(us)}" fill="none" stroke="var(--surface)" stroke-width="8" stroke-linecap="round"/>`;
+  g+=`<path d="${bump(us)}" fill="none" stroke="var(--blue)" stroke-width="4" stroke-linecap="round"/>`;
+  us.forEach((q,i)=>{ const w=S[i].r.win;
+    g+=`<circle cx="${q[0].toFixed(1)}" cy="${q[1].toFixed(1)}" r="10" fill="${w?'var(--win)':'var(--loss)'}" stroke="var(--surface)" stroke-width="2.5"/>`;
+    g+=`<text x="${q[0].toFixed(1)}" y="${(q[1]+3.8).toFixed(1)}" text-anchor="middle" font-size="11" font-weight="800" fill="#fff">${S[i].pos}</text>`;
+    g+=`<text x="${q[0].toFixed(1)}" y="${H-B+20}" text-anchor="middle" font-size="10.5" fill="var(--muted)">${dShort(D(S[i].m.date))}</text>`; });
+  g+=`<text x="${(lu[0]+16).toFixed(1)}" y="${(lu[1]+4).toFixed(1)}" font-size="12" font-weight="800" fill="var(--blue)">Barntrup</text>`;
+  return g;
+}
+function diffChart(S){
+  const {W,H,T,B,L,R}=VB, n=S.length;
+  const hi = Math.max(10, Math.ceil(Math.max(...S.map(s=>s.bd))/10)*10), lo = Math.min(0, Math.floor(Math.min(...S.map(s=>s.bd))/10)*10);
+  const y=v=>T+(hi-v)*(H-T-B)/(hi-lo), bw=Math.min(26,(W-L-R)/n*0.5), step=(hi-lo)>40?20:10;
+  let g=''; const ticks=[]; for(let v=hi; v>=lo; v-=step) ticks.push(v);
+  ticks.forEach(v=>{
+    g+=`<line x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)" stroke-width="${v===0?1.5:1}"/>`;
+    g+=`<text x="${L-8}" y="${y(v)+4}" text-anchor="end" font-size="11" fill="var(--muted)">${v>0?'+':''}${v}</text>`; });
+  g+=`<line class="xh" x1="0" x2="0" y1="${T-6}" y2="${H-B+4}" stroke="var(--muted)" stroke-width="1" stroke-dasharray="3 3" opacity="0"/>`;
+  S.forEach((s,i)=>{ const x=xAt(i,n), y0=y(0), y1=y(s.bd), top=Math.min(y0,y1), h=Math.max(2,Math.abs(y1-y0)), pos=s.bd>=0;
+    const r=Math.min(4,h/2);
+    const d = pos
+      ? `M${x-bw/2} ${y0} V${top+r} Q${x-bw/2} ${top} ${x-bw/2+r} ${top} H${x+bw/2-r} Q${x+bw/2} ${top} ${x+bw/2} ${top+r} V${y0} Z`
+      : `M${x-bw/2} ${y0} V${top+h-r} Q${x-bw/2} ${top+h} ${x-bw/2+r} ${top+h} H${x+bw/2-r} Q${x+bw/2} ${top+h} ${x+bw/2} ${top+h-r} V${y0} Z`;
+    g+=`<path d="${d}" fill="${pos?'var(--blue)':'var(--neg)'}"/>`;
+    g+=`<text x="${x.toFixed(1)}" y="${H-B+18}" text-anchor="middle" font-size="10.5" fill="var(--muted)">${dShort(D(s.m.date))}</text>`; });
+  return g;
+}
+function seasonCharts(){
+  const S = seasonSeries();
+  if(!S.length) return '';
+  const {W,H}=VB;
+  const best = [...S].sort((a,b)=>b.bd-a.bd)[0];
+  return `<section><h2>Saisonverlauf</h2><div style="display:flex;flex-direction:column;gap:12px">
+    <div class="panel chart" data-chart="place"><div class="cap"><b>Tabellenrennen nach jedem unserer Spiele</b><span class="out" data-def="Aktuell Platz ${S[S.length-1].pos} mit ${S[S.length-1].pts} Punkten · Spiel antippen">Aktuell Platz ${S[S.length-1].pos} mit ${S[S.length-1].pts} Punkten · Spiel antippen</span></div>
+      <div class="plot"><svg viewBox="0 0 ${PV.W} ${PV.H}" role="img" aria-label="Tabellenplatz aller Teams nach jedem Ligaspiel von TV Barntrup">${placeChart(S)}</svg></div>
+      <div class="lg"><span><i style="background:var(--win)"></i>Sieg</span><span><i style="background:var(--loss)"></i>Niederlage</span><span><i class="sq" style="background:var(--win-soft);border:1px solid var(--win)"></i>Aufstieg</span><span><i class="sq" style="background:var(--amber-soft);border:1px solid var(--amber)"></i>Relegation</span></div></div>
+    <div class="panel chart" data-chart="diff"><div class="cap"><b>Ballpunkte-Differenz pro Spiel</b><span class="out" data-def="Bestwert ${best.bd>0?'+':''}${best.bd} gegen ${esc(best.opp)}">Bestwert ${best.bd>0?'+':''}${best.bd} gegen ${esc(best.opp)}</span></div>
+      <div class="plot"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Ballpunkte-Differenz von TV Barntrup pro Ligaspiel">${diffChart(S)}</svg></div></div>
+  </div></section>`;
+}
+function wireCharts(){
+  const S = seasonSeries(); if(!S.length) return;
+  document.querySelectorAll('.chart').forEach(ch=>{
+    const svg = ch.querySelector('svg'), out = ch.querySelector('.out'), xh = svg.querySelector('.xh'), kind = ch.dataset.chart;
+    const show = e=>{
+      const G = kind==='place'?PV:VB, X = kind==='place'?xP:xAt;
+      const rect = svg.getBoundingClientRect(), sx = (e.clientX-rect.left)/rect.width*G.W;
+      let i=0, best=1e9; S.forEach((s,k)=>{ const d=Math.abs(X(k,S.length)-sx); if(d<best){best=d;i=k;} });
+      const s=S[i], px=X(i,S.length);
+      xh.setAttribute('x1',px); xh.setAttribute('x2',px); xh.setAttribute('opacity','1');
+      const val = kind==='place' ? `Platz <b>${s.pos}</b> · ${s.pts} Pkt` : `<b>${s.bf}:${s.ba}</b> Bälle (${s.bd>0?'+':''}${s.bd})`;
+      out.innerHTML = `${dShort(D(s.m.date))} · ${s.r.me}:${s.r.op} gegen ${esc(s.opp)} · ${val}`;
+      out.classList.add('on');
+    };
+    const hide = ()=>{ out.textContent = out.dataset.def; out.classList.remove('on'); xh.setAttribute('opacity','0'); };
+    svg.addEventListener('pointermove', show); svg.addEventListener('pointerdown', show); svg.addEventListener('pointerleave', hide);
+  });
+}
+
+/* ---------- Spielerprofil ---------- */
+const dlg = document.getElementById('profile');
+function openProfile(name){
+  const p = player(name); if(!p) return;
+  const [fn,...rest] = p.n.split(' ');
+  const mv = MVPS.filter(x=>x.n===p.n);
+  const role = [p.pos, p.captain?'Kapitän':'', p.newbie?'Neuzugang':''].filter(Boolean).join(' · ');
+  const tot = TOT.map((pair,i)=>{ const pick=p.tot[i];
+    return `<div class="tot">${pair.map(o=>`<span class="${pick===null?'both':pick===o?'on':'off'}">${o}</span>`).join('<i>oder</i>')}</div>`; }).join('');
+  dlg.innerHTML = `<div class="pf">
+    <div class="pf-hero"><img src="${p.action}" alt="${esc(p.n)} im Spiel">
+      <button type="button" class="pf-close" data-close aria-label="Profil schließen">×</button>
+      <div class="pf-name"><span class="fn">${esc(fn)}</span><span class="ln">${esc(rest.join(' '))}</span><span class="role">${esc(role)}</span></div>
+      ${p.nr!=null?`<span class="pf-nr num">${p.nr}</span>`:''}</div>
+    <div class="pf-body">
+      <div class="panel stats three">
+        <div class="stat"><b class="num">${p.age}</b><span>Jahre</span></div>
+        <div class="stat"><b class="num">${(p.cm/100).toFixed(2).replace('.',',')}</b><span>Meter</span></div>
+        <div class="stat"><b class="num">${mv.length}</b><span>× MVP</span></div>
+      </div>
+      <section><h3>Steckbrief</h3><div class="panel rows">
+        <div class="row"><span class="k">Schuhe</span><span class="v">${esc(p.shoe)}</span></div>
+        <div class="row"><span class="k">Volleyball-Vorbild</span><span class="v">${esc(p.idol)}</span></div>
+        <div class="row"><span class="k">Volleyball-Redflag</span><span class="v">${esc(p.red)}</span></div>
+        <div class="row"><span class="k">Womit man ihn besticht</span><span class="v">${esc(p.bribe)}</span></div>
+      </div></section>
+      <section><h3>Lieber …</h3>${tot}</section>
+      ${mv.length?`<section><h3>MVP-Spiele</h3><div class="panel mvps">${mv.map(x=>{const m=ALL.find(m=>ours(m)&&m.date.slice(0,10)===x.day); const r=m&&result(m); const opp=m?(isUs(m.home)?m.away:m.home):'';
+        return `<a class="mvp" href="${x.post}" target="_blank" rel="noopener" style="grid-template-columns:1fr auto"><span><b>${r?`${r.me}:${r.op} gegen ${esc(opp)}`:''}</b><small>${fmtLong(D(x.day))}</small></span><span class="trophy">${icon.trophy}MVP</span></a>`;}).join('')}</div></section>`:''}
+      <a class="link" href="${p.post}" target="_blank" rel="noopener">${icon.ext}Vorstellung auf Instagram</a>
+    </div></div>`;
+  if(typeof dlg.showModal==='function') dlg.showModal(); else dlg.setAttribute('open','');
+  dlg.scrollTop = 0;
+}
+dlg.addEventListener('click', e=>{ if(e.target===dlg || e.target.closest('[data-close]')) dlg.close(); });
+
+function vKader(){
+  const card = p=>{
+    const [fn,...rest] = p.n.split(' '); const c = mvpCount(p.n);
+    const badges = (p.captain?'<span class="badge">Kapitän</span>':'') + (p.newbie?'<span class="badge">Neu</span>':'') + (c?`<span class="badge">${icon.trophy}${c}× MVP</span>`:'') + (p.contact?'<span class="badge">Ansprechpartner</span>':'');
+    return `<button type="button" class="pcard" data-player="${esc(p.n)}" aria-label="Profil von ${esc(p.n)} öffnen"><span class="pic"><img src="${p.img}" alt="" loading="lazy">${p.nr!=null?`<span class="nr num">${p.nr}</span>`:''}<span class="badges">${badges}</span></span>
+      <span class="meta"><span class="fn">${esc(fn)}</span><span class="ln">${esc(rest.join(' '))}</span>${p.pos?`<span class="role">${esc(p.pos)}</span>`:''}</span></button>`;};
+  const avg = k => ROSTER.reduce((s,p)=>s+p[k],0)/ROSTER.length;
+  const tallest = [...ROSTER].sort((a,b)=>b.cm-a.cm)[0];
+  const byNr = (a,b)=>(a.nr??99)-(b.nr??99) || a.n.localeCompare(b.n);
+  const groups = POSITIONS.map(pos=>[pos, ROSTER.filter(p=>p.pos===pos).sort(byNr)]).filter(g=>g[1].length);
+  const other = ROSTER.filter(p=>!POSITIONS.includes(p.pos)).sort(byNr);
+  if(other.length) groups.push(['Weitere', other]);
+  return `<div><h1 class="vt">Kader</h1><p class="vt-sub">Herren 1 · Saison 2026/27 · ${ROSTER.length} Spieler · Karte antippen für den Steckbrief</p></div>
+  <div class="panel stats">
+    <div class="stat"><b class="num">${avg('age').toFixed(1).replace('.',',')}</b><span>Ø Alter</span></div>
+    <div class="stat"><b class="num">${(avg('cm')/100).toFixed(2).replace('.',',')}</b><span>Ø Größe m</span></div>
+    <div class="stat"><b class="num">${(tallest.cm/100).toFixed(2).replace('.',',')}</b><span>Größter</span></div>
+    <div class="stat"><b class="num">${ROSTER.filter(p=>p.newbie).length}</b><span>Neuzugänge</span></div>
+  </div>
+  <section><h2>Mannschaftsteile</h2><div class="gallery">${GROUPS.map(g=>`<figure><img src="${g.img}" alt="Gruppenfoto ${esc(g.pos)}" loading="lazy"><figcaption>${esc(g.pos)}</figcaption></figure>`).join('')}</div></section>
+  ${groups.map(([pos,list])=>`<section><h2>${esc(pos)} · ${list.length}</h2><div class="roster">${list.map(card).join('')}</div></section>`).join('')}
+  <p class="note">Einzelfotos: tv-barntrup.de. Gruppenfotos: Instagram-Highlight „Kader 26/27“.</p>`;
+}
+
+function trainRows(list){ return list.map(t=>`<div class="row"><span class="k">${t.d}</span><span class="v num">${t.t}${t.x?`<small>${t.x}</small>`:''}</span></div>`).join(''); }
+function contactRows(list){ return list.map(x=>`<div class="row"><span class="k">${esc(x.n)}</span><span class="v num"><a href="tel:${x.p.replace(/\s/g,'')}">${x.p}</a><button class="copy" data-copy="${x.p.replace(/\s/g,'')}">Kopieren</button></span></div>`).join(''); }
+
+function vVerein(){
+  return `<div><h1 class="vt">TV Barntrup von 1865</h1><p class="vt-sub">Volleyball · Turnhalle Holstenkamp, 32683 Barntrup</p></div>
+  <section><h2>Training</h2><div class="panel rows">
+    <div class="row"><span class="k h">Herren</span><span></span></div>${trainRows(TRAINING)}
+    <div class="row"><span class="k h">Jugend</span><span></span></div>${trainRows(YOUTH.training)}
+  </div></section>
+  <section><h2>Kontakt · Probetraining</h2><div class="panel rows">
+    <div class="row"><span class="k h">Herren</span><span></span></div>${contactRows(CONTACTS)}
+    <div class="row"><span class="k h">Jugend</span><span></span></div>${contactRows(YOUTH.contacts)}
+  </div></section>
+  <section><h2>Links</h2><div class="links">
+    <a class="link" href="${IG}" target="_blank" rel="noopener">${icon.ext}Instagram</a>
+    <a class="link" href="${SAMS}" target="_blank" rel="noopener">${icon.ext}Ergebnisdienst</a>
+    <a class="link" href="https://www.tv-barntrup.de" target="_blank" rel="noopener">${icon.ext}tv-barntrup.de</a>
+  </div></section>
+  <section><h2>Sponsoren</h2><div class="panel rows">${SPONSORS.map(s=>`<div class="row"><span class="v" style="text-align:left">${esc(s.n)}<small>${esc(s.a)}</small></span></div>`).join('')}</div></section>
+  <p class="note">Inoffizielle Übersicht. Liga-Spielplan, Ergebnisse und Tabelle: WVV-Ergebnisdienst (Stand ${STAND}). Kader, Fotos und Trainingszeiten: tv-barntrup.de. MVPs und Pokal: Instagram @tv_barntrupvolleyball.</p>`;
+}
+
+const RENDER = {spieltag:vSpieltag, spielplan:vSpielplan, tabelle:vTabelle, kader:vKader, verein:vVerein};
+function current(){ const h = location.hash.slice(1); return VIEWS.includes(h) ? h : 'spieltag'; }
+function render(){
+  const v = current();
+  document.querySelectorAll('.tabs a').forEach(a=> a.dataset.v===v ? a.setAttribute('aria-current','page') : a.removeAttribute('aria-current'));
+  document.getElementById('league').textContent = `Volleyball Herren · ${LEAGUE.league}`;
+  app.innerHTML = `<div class="view">${RENDER[v]()}</div>`;
+  if(v==='tabelle') wireCharts();
+}
+app.addEventListener('click', e=>{
+  const pc = e.target.closest('[data-player]'); if(pc){ openProfile(pc.dataset.player); return; }
+  const f = e.target.closest('[data-f]'); if(f){ planFilter=f.dataset.f; render(); return; }
+  const c = e.target.closest('[data-copy]');
+  if(c){ const txt=c.dataset.copy; const done=()=>{c.textContent='Kopiert'; setTimeout(()=>c.textContent='Kopieren',1500)};
+    try{ navigator.clipboard.writeText(txt).then(done,()=>{c.textContent=txt}); }catch(err){ c.textContent=txt; } }
+});
+window.addEventListener('hashchange', ()=>{ render(); window.scrollTo(0,0); });
+render();
+})();
+</script>
+
+</body></html>
