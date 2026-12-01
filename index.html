@@ -833,7 +833,7 @@ function vVerein(){
 const RENDER = {spieltag:vSpieltag, spielplan:vSpielplan, tabelle:vTabelle, kader:vKader, highlights:vHighlights, verein:vVerein};
 function vHighlights(){
   return HIGHLIGHTS.map((h,gi)=>`<section><h2>${esc(h.title)}</h2><div class="hl-grid">${h.photos.map((p,i)=>
-    `<button class="${p.wide?'wide':''}" data-hl="${gi}:${i}" aria-label="${esc(p.a)} – groß anzeigen"><img src="img/highlights/${p.f}-k.jpg" alt="${esc(p.a)}" loading="lazy" decoding="async"></button>`).join('')}</div>
+    `<button class="${p.wide?'wide':''}" data-hl="${gi}:${i}" aria-label="${esc(p.a)} – groß anzeigen"><img src="img/highlights/${p.f}${p.wide?'':'-k'}.jpg" alt="${esc(p.a)}" loading="lazy" decoding="async"></button>`).join('')}</div>
     ${h.videos.length?`<div class="mlist" style="margin-top:10px">${h.videos.map(v=>`<a class="link" href="${esc(v.url)}" target="_blank" rel="noopener">${icon.ext}${esc(v.t)}</a>`).join('')}</div>`:''}</section>`).join('')
   + `<p class="note">Fotos: TV Barntrup Volleyball. Highlight-Videos folgen. Tippe ein Foto an, um es groß zu sehen und durchzuwischen.</p>`;
 }
