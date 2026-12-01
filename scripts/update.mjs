@@ -26,9 +26,9 @@ async function sams(path) {
   const key = process.env.SAMS_API_KEY;
   if (!key) throw new Error('SAMS_API_KEY fehlt (GitHub-Secret anlegen).');
   await sleep(300);
-  const r = await fetch(API + path, { headers: { 'X-Api-Key': key, accept: 'application/json' } });
+  const r = await fetch(API + path, { headers: { 'X-Api-Key': key, accept: '*/*' } });
   if (r.status === 404) return null;
-  if (!r.ok) throw new Error(`SAMS antwortet ${r.status} auf ${path.split('?')[0]}`);
+  if (!r.ok) throw new Error(`SAMS antwortet ${r.status} auf ${path.split('?')[0]}: ${(await r.text()).slice(0, 300)}`);
   return r.json();
 }
 async function all(path) {
