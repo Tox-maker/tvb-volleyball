@@ -1,10 +1,10 @@
 name: Ergebnisse aktualisieren
 
 on:
-  # Zeitplan pausiert: Der SAMS-Ticker sperrt Abrufe von Servern (HTTP 403).
-  # Wieder einschalten, sobald ein offizieller SAMS-API-Zugang vorliegt.
-  # schedule:
-  #   - cron: '*/10 * * * *'
+  # Offizielle SAMS-REST-API (WVV). Schlüssel liegt als Secret SAMS_API_KEY im Repo.
+  # Stündlich zwischen ca. 9 und 24 Uhr deutscher Zeit – schont das Tageslimit des Schlüssels.
+  schedule:
+    - cron: '7 8-23 * * *'
   workflow_dispatch:          # manuell über "Run workflow"
 
 permissions:
@@ -23,8 +23,10 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 20
-      - name: Ticker abfragen
+      - name: SAMS abfragen
         run: node scripts/update.mjs
+        env:
+          SAMS_API_KEY: ${{ secrets.SAMS_API_KEY }}
       - name: Änderungen speichern
         run: |
           git config user.name "TVB Ergebnis-Bot"
