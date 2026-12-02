@@ -94,6 +94,10 @@ a.tk .dot{width:9px;height:9px;border-radius:50%;background:#e5372b;box-shadow:0
 .scen .p{font-size:11.5px;color:var(--muted)}
 .scen .pl{font-weight:700;font-size:14px;margin-top:5px}
 .row.key.hot{background:var(--blue-soft)}
+.subnav{position:sticky;top:calc(var(--toph,64px) + 8px);z-index:6;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;padding:4px;margin:2px 0 0;background:var(--surface);border:1px solid var(--line);border-radius:14px;box-shadow:0 6px 16px -12px rgba(0,0,0,.35)}
+.subnav button{all:unset;cursor:pointer;text-align:center;min-height:40px;line-height:40px;border-radius:10px;font-size:14px;font-weight:700;color:var(--muted)}
+.subnav button[aria-selected="true"]{background:var(--blue);color:#fff}
+.subnav button:focus-visible{outline:2px solid var(--blue);outline-offset:1px}
 .sim-m{padding:10px 12px;border-top:1px solid var(--line)}
 .sim-m:first-child{border-top:0}
 .sim-m .who{font-size:13.5px;display:flex;justify-content:space-between;gap:8px;margin-bottom:7px}
@@ -570,17 +574,20 @@ function vTabelle(){
     <tbody>${rows}</tbody></table></div>
     <div class="legend"><span><span class="zone up"></span>Aufstieg</span><span><span class="zone rel"></span>Relegation</span><span>3:0 / 3:1 = 3 Pkt · 3:2 = 2 · 2:3 = 1</span></div>
   </div>
-  ${raceSection()}
-  ${seasonCharts()}
-  ${statsSection()}`;
+  ${subNav()}
+  ${tabSub==='tabelle' ? seasonCharts() : tabSub==='aufstieg' ? raceSection('race') : tabSub==='rechner' ? raceSection('sim') : statsSection()}`;
 }
+const SUBS = [['tabelle','Verlauf'],['aufstieg','Aufstieg'],['rechner','Rechner'],['statistik','Statistik']];
+let tabSub = 'tabelle'; try{ const v=localStorage.getItem('tvb-sub'); if(SUBS.some(x=>x[0]===v)) tabSub=v; }catch(e){}
+function subNav(){ return `<div class="subnav" role="tablist" aria-label="Bereiche der Tabelle">${SUBS.map(([k,l])=>`<button role="tab" data-sub="${k}" aria-selected="${tabSub===k}">${l}</button>`).join('')}</div>`; }
 
 /* ---------- Aufstiegsrechner ---------- */
 const remainingOf = t => LEAGUE.matches.filter(m=>!m.sets && (m.home===t||m.away===t));
-function raceSection(){
+function raceSection(part){
   const ms = LEAGUE.matches, tbl = computeTable(ms), me = tbl.find(x=>isUs(x.team));
   if(!me) return '';
   const pos = tbl.indexOf(me)+1, myRem = remainingOf(US), rem = myRem.length;
+  if(part==='sim') return rem ? `<p class="scen-note" style="margin:0 2px">Spielt die restliche Saison selbst durch: Ergebnisse antippen, die Tabelle rechnet sofort mit.</p><div id="simbox">${simBox()}</div>` : '<p class="note">Alle Spiele sind gespielt.</p>';
   const all = tbl.map(x=>{ const r=remainingOf(x.team).length; return {...x, rem:r, max:x.pts+3*r}; });
   // Aus eigener Kraft: wir gewinnen alles (3:0/3:1) – Gegner holen gegen uns dann nichts mehr
   const myMax = me.pts + 3*rem;
@@ -639,7 +646,6 @@ function raceSection(){
       <p class="sub">Siege aus den restlichen ${rem} Spielen → Chance auf Platz 1 (dunkel) · auf Top 2 (hell)</p></div></section>
     <section><h2>Eure restlichen Spiele</h2><div class="panel rows">${keyHtml}</div>
       <p class="note" style="margin-top:6px">Eure Aufstiegschance, je nachdem ob ihr das Spiel gewinnt oder verliert.</p></section>`:''}
-    ${rem?`<section><h2>Tabellenrechner</h2><div id="simbox">${simBox()}</div></section>`:''}
     <section><h2>Punkte-Potenzial</h2><div class="panel"><div class="pot">${pot}</div>
       <p class="sub">Dunkel: Punkte jetzt · hell: was mit allen restlichen Spielen maximal möglich ist</p></div></section>
     <p class="note">Chancen sind eine Schätzung: ${N.toLocaleString('de-DE')} durchgespielte Saisonverläufe, Teamstärke aus dem bisherigen Satzverhältnis. Kein Versprechen – Volleyball bleibt Volleyball.</p>`;
@@ -671,7 +677,7 @@ function simBox(){
       <button data-simscope="all" aria-pressed="${simScope==='all'}">Ganze Liga</button></div>
       ${n?`<button class="sim-reset" data-simreset>Zurücksetzen (${n})</button>`:''}</div>
     <div class="panel sim-list">${matches || '<p class="sub" style="padding:14px">Keine offenen Spiele.</p>'}</div>
-    <p class="scen-note">Ergebnis antippen (Heimteam zuerst), nochmal antippen zum Entfernen. Die Tabelle rechnet sofort mit.</p>
+    <p class="scen-note">Heimteam steht zuerst · nochmal antippen zum Entfernen</p>
     <div class="panel" style="margin-top:12px"><div class="tbl-wrap"><table>
       <thead><tr><th>#</th><th class="l">${n?'Simulierte Tabelle':'Tabelle jetzt'}</th><th title="Spiele">Sp</th><th>Sätze</th><th>Pkt</th></tr></thead>
       <tbody>${rows}</tbody></table></div>
@@ -940,6 +946,7 @@ function render(){
   if(v==='tabelle') wireCharts();
 }
 app.addEventListener('click', e=>{
+  const su = e.target.closest('[data-sub]'); if(su){ tabSub=su.dataset.sub; try{localStorage.setItem('tvb-sub',tabSub)}catch(err){} const y=window.scrollY; render(); window.scrollTo(0,y); return; }
   const sb = e.target.closest('[data-sim]'); if(sb){ const k=sb.dataset.sim, r=sb.dataset.r; if(simPick[k]===r) delete simPick[k]; else simPick[k]=r; simRedraw(); return; }
   const sc = e.target.closest('[data-simscope]'); if(sc){ simScope=sc.dataset.simscope; simRedraw(); return; }
   if(e.target.closest('[data-simreset]')){ simPick={}; simRedraw(); return; }
@@ -950,6 +957,8 @@ app.addEventListener('click', e=>{
   if(c){ const txt=c.dataset.copy; const done=()=>{c.textContent='Kopiert'; setTimeout(()=>c.textContent='Kopieren',1500)};
     try{ navigator.clipboard.writeText(txt).then(done,()=>{c.textContent=txt}); }catch(err){ c.textContent=txt; } }
 });
+const setTopH=()=>{ const h=document.querySelector('.top'); if(h) document.documentElement.style.setProperty('--toph', h.offsetHeight+'px'); };
+setTopH(); window.addEventListener('resize', setTopH);
 window.addEventListener('hashchange', ()=>{ render(); window.scrollTo(0,0); });
 render();
 })();
