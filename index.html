@@ -93,6 +93,8 @@ a.tk .dot{width:9px;height:9px;border-radius:50%;background:#e5372b;box-shadow:0
 .scen>.w .r{color:var(--win)} .scen>.l .r{color:var(--loss)}
 .scen .p{font-size:11.5px;color:var(--muted)}
 .scen .pl{font-weight:700;font-size:14px;margin-top:5px}
+.row.key.hot{background:var(--blue-soft)}
+.row.key .k small,.row.key .v small{display:block;font-weight:400}
 .scen-note{font-size:12.5px;color:var(--muted);margin:8px 2px 0}
 .pot,.bars{display:flex;flex-direction:column;gap:10px;padding:14px}
 .pot-row{display:grid;grid-template-columns:112px 1fr 70px;gap:10px;align-items:center;font-size:13.5px}
@@ -564,39 +566,68 @@ const remainingOf = t => LEAGUE.matches.filter(m=>!m.sets && (m.home===t||m.away
 function raceSection(){
   const ms = LEAGUE.matches, tbl = computeTable(ms), me = tbl.find(x=>isUs(x.team));
   if(!me) return '';
-  const pos = tbl.indexOf(me)+1, rem = remainingOf(US).length;
+  const pos = tbl.indexOf(me)+1, myRem = remainingOf(US), rem = myRem.length;
   const all = tbl.map(x=>{ const r=remainingOf(x.team).length; return {...x, rem:r, max:x.pts+3*r}; });
-  const others = all.filter(x=>!isUs(x.team)).sort((a,b)=>b.max-a.max);
-  const need = k => others[k-1] ? Math.max(0, others[k-1].max - me.pts + 1) : 0;
-  const n1 = need(1), n2 = need(2);
-  const line = (n,label) => n===0 ? `<b>${label} ist sicher!</b>`
-    : n > 3*rem ? `${label} ist aus eigener Kraft nicht mehr sicher – dafür braucht ihr Ausrutscher der anderen.`
-    : `${label} ist sicher mit <b>${n} weiteren Punkten</b> (z. B. ${Math.ceil(n/3)} Siege mit 3:0 oder 3:1), egal was die anderen machen.`;
-  const top = Math.max(...all.map(x=>x.max)) || 1;
-  const pot = all.map(x=>`<div class="pot-row${isUs(x.team)?' us':''}"><span class="nm">${esc(short(x.team))}</span>
-    <span class="track" aria-hidden="true"><i class="max" style="width:${(x.max/top*100).toFixed(1)}%"></i><i class="now" style="width:${(x.pts/top*100).toFixed(1)}%"></i></span>
-    <span class="v num">${x.pts} → max ${x.max}</span></div>`).join('');
-  // Szenarien fürs nächste Ligaspiel
-  const next = ms.filter(m=>ours(m) && !m.sets).sort((a,b)=>a.date.localeCompare(b.date))[0];
-  let scen = '';
-  if(next){
-    const home = isUs(next.home), opp = home?next.away:next.home;
-    const outs = [[3,0,'3:0 / 3:1',[75,60]],[3,2,'3:2',[100,95]],[2,3,'2:3',[95,100]],[0,3,'0:3 / 1:3',[60,75]]];
-    scen = `<section><h2>Nächstes Spiel gegen ${esc(short(opp))}: was passiert?</h2><div class="scen">${outs.map(([a,b,lbl,bl])=>{
-      const sim = ms.map(m=> m===next ? {...m, sets: home?[a,b]:[b,a], balls: home?bl:[bl[1],bl[0]]} : m);
-      const t = computeTable(sim), p = t.findIndex(x=>isUs(x.team))+1, pts = ptsFor(a,b);
-      return `<div class="${a>b?'w':'l'}"><div class="r num">${lbl}</div><div class="p">+${pts} Pkt</div><div class="pl num">Platz ${p}</div></div>`;}).join('')}</div>
-      <p class="scen-note">Angenommen, die anderen Teams spielen bis dahin nicht.</p></section>`;
+  // Aus eigener Kraft: wir gewinnen alles (3:0/3:1) – Gegner holen gegen uns dann nichts mehr
+  const myMax = me.pts + 3*rem;
+  const rivalMax = all.filter(x=>!isUs(x.team)).map(x=>({team:x.team, max:x.pts + 3*remainingOf(x.team).filter(m=>!ours(m)).length})).sort((a,b)=>b.max-a.max);
+  const own1 = rivalMax.every(r=>myMax > r.max), own2 = rivalMax.length<2 || myMax > rivalMax[1].max;
+  const ownLine = rem===0 ? 'Alle Spiele sind gespielt.'
+    : own1 ? `<b>Aufstieg aus eigener Kraft möglich:</b> Gewinnt ihr alle ${rem} Spiele (3:0 oder 3:1), seid ihr sicher Erster – egal was die anderen machen.`
+    : own2 ? `Platz 1 habt ihr nicht mehr allein in der Hand. <b>Platz 2 schon:</b> mit ${rem} Siegen (3:0/3:1) seid ihr sicher mindestens Zweiter.`
+    : `Ihr braucht auch Hilfe von anderen: Selbst mit ${rem} Siegen ist Platz 2 noch nicht sicher.`;
+
+  // Simulation der restlichen Saison (Stärke aus Satzverhältnis, Zufall fest, damit Zahlen stabil bleiben)
+  const N = 10000, open = ms.filter(m=>!m.sets);
+  const str = {}; tbl.forEach(x=>{ str[x.team] = Math.log((x.sw+2)/(x.sl+2)); });
+  const pWin = (a,b) => 1/(1+Math.exp(-1.5*((str[a]||0)-(str[b]||0))));
+  let seed = 20262027; const rnd = ()=>{ seed|=0; seed=seed+0x6D2B79F5|0; let t=Math.imul(seed^seed>>>15,1|seed); t=t+Math.imul(t^t>>>7,61|t)^t; return ((t^t>>>14)>>>0)/4294967296; };
+  const BALLS = {'3:0':[75,58],'3:1':[99,86],'3:2':[108,101]};
+  const placeCnt = new Array(tbl.length).fill(0), byWins = Array.from({length:rem+1},()=>({n:0,p1:0,p2:0}));
+  const key = myRem.map(()=>({w:0,wp1:0,wp2:0,l:0,lp1:0,lp2:0}));
+  for(let i=0;i<N;i++){
+    let wins = 0; const res = [];
+    const sim = open.map(m=>{
+      const hw = rnd() < pWin(m.home,m.away), r = rnd(), sc = r<0.25?'3:2':r<0.6?'3:1':'3:0';
+      const [w,l] = sc.split(':').map(Number), bl = BALLS[sc];
+      if(ours(m)){ const won = isUs(m.home)===hw; if(won) wins++; res.push(won); }
+      return {...m, sets: hw?[w,l]:[l,w], balls: hw?bl:[bl[1],bl[0]]};
+    });
+    const t = computeTable(ms.filter(m=>m.sets).concat(sim)), p = t.findIndex(x=>isUs(x.team))+1;
+    placeCnt[p-1]++; const bw = byWins[wins]; bw.n++; if(p===1) bw.p1++; if(p<=2) bw.p2++;
+    res.forEach((won,k)=>{ const g=key[k]; if(won){g.w++; if(p===1)g.wp1++; if(p<=2)g.wp2++;} else {g.l++; if(p===1)g.lp1++; if(p<=2)g.lp2++;} });
   }
+  const pct = (a,b) => b ? Math.round(a/b*100) : 0;
+  const c1 = pct(placeCnt[0],N), c2 = pct(placeCnt[0]+placeCnt[1],N);
+  const pctTxt = v => v>=99 ? 'über 99 %' : v<=0 ? 'unter 1 %' : `${v} %`;
+
+  const winsRows = byWins.map((x,w)=>({w,...x})).reverse().filter(x=>x.n>=N*0.003).map(x=>`<div class="bar-row"><span>${x.w} von ${rem}</span>
+    <span class="track" aria-hidden="true"><i class="max" style="width:${pct(x.p2,x.n)}%"></i><i class="now" style="width:${pct(x.p1,x.n)}%"></i></span>
+    <span class="v num"><b>${pct(x.p1,x.n)} %</b> · ${pct(x.p2,x.n)} %</span></div>`).join('');
+
+  const keyRows = myRem.map((m,k)=>{ const g=key[k], home=isUs(m.home), opp=home?m.away:m.home, pw=Math.round(pWin(US,opp)*100);
+    const up = pct(g.wp1,g.w), down = pct(g.lp1,g.l), swing = up-down;
+    return {m,opp,home,pw,up,down,swing}; });
+  const maxSwing = Math.max(...keyRows.map(x=>x.swing));
+  const keyHtml = keyRows.map(x=>`<div class="row key${x.swing===maxSwing&&maxSwing>0?' hot':''}"><span class="k">${fmtDate(D(x.m.date))}<small>${x.home?'Heim':'Auswärts'} · ${esc(short(x.opp))}${x.swing===maxSwing&&maxSwing>0?' · <b>wichtigstes Spiel</b>':''}</small></span>
+    <span class="v num">nach Sieg ${x.up} %<small>nach Niederlage ${x.down} %</small></span></div>`).join('');
+
+  const pot = all.map(x=>`<div class="pot-row${isUs(x.team)?' us':''}"><span class="nm">${esc(short(x.team))}</span>
+    <span class="track" aria-hidden="true"><i class="max" style="width:${(x.max/(Math.max(...all.map(y=>y.max))||1)*100).toFixed(1)}%"></i><i class="now" style="width:${(x.pts/(Math.max(...all.map(y=>y.max))||1)*100).toFixed(1)}%"></i></span>
+    <span class="v num">${x.pts} → max ${x.max}</span></div>`).join('');
+
   return `<section><h2>Aufstiegsrechner</h2><div class="panel">
-      <div class="kpi"><div class="stat"><b class="num">${pos}.</b><span>Platz</span><small>${me.pts} Punkte</small></div>
-      <div class="stat"><b class="num">${rem}</b><span>Spiele übrig</span><small>noch max. ${3*rem} Punkte</small></div></div>
-      <div class="msg">${line(n1,'Platz 1 (Aufstieg)')}</div>
-      <div class="msg">${line(n2,'Mindestens Platz 2 (Relegation)')}</div>
+      <div class="kpi"><div class="stat"><b class="num">${pos}.</b><span>Platz</span><small>${me.pts} Punkte · ${rem} Spiele übrig</small></div>
+      <div class="stat"><b class="num">${pctTxt(c1)}</b><span>Aufstiegschance</span><small>Top 2 (Relegation): ${pctTxt(c2)}</small></div></div>
+      <div class="msg">${ownLine}</div>
     </div></section>
-    ${scen}
+    ${rem?`<section><h2>So viele Siege braucht ihr</h2><div class="panel"><div class="bars">${winsRows}</div>
+      <p class="sub">Siege aus den restlichen ${rem} Spielen → Chance auf Platz 1 (dunkel) · auf Top 2 (hell)</p></div></section>
+    <section><h2>Eure restlichen Spiele</h2><div class="panel rows">${keyHtml}</div>
+      <p class="note" style="margin-top:6px">Eure Aufstiegschance, je nachdem ob ihr das Spiel gewinnt oder verliert.</p></section>`:''}
     <section><h2>Punkte-Potenzial</h2><div class="panel"><div class="pot">${pot}</div>
-      <p class="sub">Dunkel: Punkte jetzt · hell: was mit allen restlichen Spielen maximal möglich ist</p></div></section>`;
+      <p class="sub">Dunkel: Punkte jetzt · hell: was mit allen restlichen Spielen maximal möglich ist</p></div></section>
+    <p class="note">Chancen sind eine Schätzung: ${N.toLocaleString('de-DE')} durchgespielte Saisonverläufe, Teamstärke aus dem bisherigen Satzverhältnis. Kein Versprechen – Volleyball bleibt Volleyball.</p>`;
 }
 function ptsFor(me,op){ return me>op ? (op<2?3:2) : (me===2?1:0); }
 
