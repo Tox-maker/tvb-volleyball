@@ -638,17 +638,21 @@ function statsSection(){
   const mt = m => `${tn(m.home)} – ${tn(m.away)}`;
   const bd = m => Math.abs(m.balls[0]-m.balls[1]);
   const big = [...real].sort((a,b)=>bd(b)-bd(a))[0], tight = [...real].sort((a,b)=>bd(a)-bd(b))[0];
-  let longS = null; real.forEach(m=>m.detail.forEach(s=>{ if(!longS || s[0]+s[1] > longS.s[0]+longS.s[1]) longS={m,s}; }));
-  const streak = {}; let topS = {team:'',n:0};
-  [...ms].sort((a,b)=>a.date.localeCompare(b.date)).forEach(m=>{ [[m.home,m.sets[0]>m.sets[1]],[m.away,m.sets[1]>m.sets[0]]].forEach(([t,w])=>{
-    streak[t] = w ? (streak[t]||0)+1 : 0; if(streak[t] > topS.n) topS={team:t,n:streak[t]}; }); });
+  const sets = []; real.forEach(m=>m.detail.forEach(x=>sets.push({m,s:x})));
+  const maxSet = Math.max(0,...sets.map(x=>x.s[0]+x.s[1])), longs = sets.filter(x=>x.s[0]+x.s[1]===maxSet);
+  const streak = {}, bestRun = {};
+  [...real].sort((a,b)=>a.date.localeCompare(b.date)).forEach(m=>{ [[m.home,m.sets[0]>m.sets[1]],[m.away,m.sets[1]>m.sets[0]]].forEach(([t,w])=>{
+    streak[t] = w ? (streak[t]||0)+1 : 0; bestRun[t] = Math.max(bestRun[t]||0, streak[t]); }); });
+  const topN = Math.max(0,...Object.values(bestRun)), topTeams = Object.keys(bestRun).filter(t=>bestRun[t]===topN);
+  const lastUs = [...real].filter(m=>isUs(m.home)||isUs(m.away)).sort((a,b)=>a.date.localeCompare(b.date)).pop();
+  const lastWin = lastUs ? (isUs(lastUs.home) ? lastUs.sets[0]>lastUs.sets[1] : lastUs.sets[1]>lastUs.sets[0]) : null;
   const rec = (k,v,sm) => `<div class="row"><span class="k">${k}</span><span class="v">${v}<small>${sm}</small></span></div>`;
   const records = `<section><h2>Liga-Rekorde</h2><div class="panel rows">
     ${big?rec('Höchster Sieg', `${big.sets[0]}:${big.sets[1]} · ${big.balls[0]}:${big.balls[1]} Bälle`, `${mt(big)}, ${fmtDate(D(big.date))}`):''}
     ${tight?rec('Knappstes Spiel', `${tight.sets[0]}:${tight.sets[1]} · nur ${bd(tight)} Bälle Unterschied`, `${mt(tight)}, ${fmtDate(D(tight.date))}`):''}
-    ${longS?rec('Längster Satz', `${longS.s[0]}:${longS.s[1]}`, `${mt(longS.m)}, ${fmtDate(D(longS.m.date))}`):''}
-    ${topS.n?rec('Längste Siegesserie', `${topS.n} Siege am Stück`, tn(topS.team)):''}
-    ${rec('Aktuelle Serie Barntrup', streak[US] ? `${streak[US]} ${streak[US]===1?'Sieg':'Siege'} am Stück` : '–', 'letztes Ligaspiel verloren')}
+    ${longs.length?rec('Längster Satz', `${longs[0].s[0]}:${longs[0].s[1]}`, longs.map(x=>`${mt(x.m)}, ${fmtDate(D(x.m.date))}`).join('<br>')):''}
+    ${topN?rec('Längste Siegesserie', `${topN} Siege am Stück`, topTeams.map(tn).join(' · ')):''}
+    ${lastUs?rec('Aktuelle Serie Barntrup', streak[US] ? `${streak[US]} ${streak[US]===1?'Sieg':'Siege'} am Stück` : '–', lastWin?'letztes Ligaspiel gewonnen':'letztes Ligaspiel verloren'):''}
   </div><p class="note" style="margin-top:6px">Ohne kampflos gewertete Spiele.</p></section>`;
   return `<div style="display:flex;flex-direction:column;gap:22px">${nerves}${starter}${homeAway}${records}</div>`;
 }
